@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 const translations = {
@@ -25,9 +25,12 @@ const translations = {
     pending: 'Pending',
     recent: 'Recent Reports',
     inProgress: 'In Progress',
-    campus: 'Campus Road · 10 min ago',
-    building: 'Building A · 25 min ago',
-    entrance: 'Main Entrance · 1 hour ago',
+    underReview: 'Under Review',
+    submitted: 'Submitted',
+    rejected: 'Rejected',
+    loading: 'Loading complaints...',
+    error: 'Dashboard data is currently unavailable.',
+    empty: 'No complaints have been submitted yet.',
     why: 'WHY CIVICFLOW?',
     sectionTitle: 'From reporting to resolution',
     sectionIntro: 'Every issue matters. Every update counts.',
@@ -63,9 +66,12 @@ const translations = {
     pending: 'प्रलंबित',
     recent: 'अलीकडील तक्रारी',
     inProgress: 'काम सुरू आहे',
-    campus: 'कॅम्पस रोड · १० मिनिटांपूर्वी',
-    building: 'इमारत A · २५ मिनिटांपूर्वी',
-    entrance: 'मुख्य प्रवेशद्वार · १ तासापूर्वी',
+    underReview: 'तपासणी सुरू आहे',
+    submitted: 'नोंदवलेली',
+    rejected: 'नाकारलेली',
+    loading: 'तक्रारी लोड होत आहेत...',
+    error: 'डॅशबोर्डची माहिती सध्या उपलब्ध नाही.',
+    empty: 'अद्याप कोणतीही तक्रार नोंदवलेली नाही.',
     why: 'सिविकफ्लो का?',
     sectionTitle: 'तक्रारीपासून निराकरणापर्यंत',
     sectionIntro: 'प्रत्येक समस्या महत्त्वाची आहे. प्रत्येक अपडेट महत्त्वाचा आहे.',
@@ -85,13 +91,13 @@ const translations = {
     contact: 'संपर्क',
     login: 'लॉग इन',
     getStarted: 'शुरू करें',
-    tagline: 'स्मार्ट नागरिक समस्या प्रबंधन प्लेटफॉर्म',
+    tagline: 'स्मार्ट नागरिक समस्या प्रबंधन प्लेटफ़ॉर्म',
     heading1: 'समस्याएँ दर्ज करें।',
     heading2: 'प्रगति पर नज़र रखें।',
     heading3: 'समुदाय को बेहतर बनाएँ।',
     intro: 'बुनियादी सुविधाओं से जुड़ी समस्याएँ दर्ज करें, संबंधित विभागों से जुड़ें और समाधान होने तक हर शिकायत की प्रगति देखें।',
     report: 'समस्या दर्ज करें',
-    explore: 'प्लेटफॉर्म देखें',
+    explore: 'प्लेटफ़ॉर्म देखें',
     tracking: '✓ पारदर्शी ट्रैकिंग',
     accountability: '✓ जवाबदेह समाधान',
     overview: 'अवलोकन',
@@ -101,9 +107,12 @@ const translations = {
     pending: 'लंबित',
     recent: 'हाल की शिकायतें',
     inProgress: 'कार्य प्रगति पर',
-    campus: 'कैंपस रोड · १० मिनट पहले',
-    building: 'बिल्डिंग A · २५ मिनट पहले',
-    entrance: 'मुख्य प्रवेश द्वार · १ घंटे पहले',
+    underReview: 'समीक्षाधीन',
+    submitted: 'दर्ज की गई',
+    rejected: 'अस्वीकृत',
+    loading: 'शिकायतें लोड हो रही हैं...',
+    error: 'डैशबोर्ड का डेटा अभी उपलब्ध नहीं है।',
+    empty: 'अभी तक कोई शिकायत दर्ज नहीं की गई है।',
     why: 'सिविकफ्लो क्यों?',
     sectionTitle: 'शिकायत से समाधान तक',
     sectionIntro: 'हर समस्या महत्वपूर्ण है। हर अपडेट मायने रखता है।',
@@ -124,11 +133,60 @@ function App() {
     return translations[savedLanguage] ? savedLanguage : 'en'
   })
 
+  const [dashboard, setDashboard] = useState(null)
+  const [dashboardLoading, setDashboardLoading] = useState(true)
+  const [dashboardError, setDashboardError] = useState(false)
+
   const t = translations[language]
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        const response = await fetch(
+          'http://localhost:8080/api/public/dashboard'
+        )
+
+        if (!response.ok) {
+          throw new Error('Dashboard request failed')
+        }
+
+        const data = await response.json()
+        setDashboard(data)
+        setDashboardError(false)
+      } catch (error) {
+        console.error('Dashboard error:', error)
+        setDashboardError(true)
+      } finally {
+        setDashboardLoading(false)
+      }
+    }
+
+    loadDashboard()
+  }, [])
 
   const changeLanguage = (newLanguage) => {
     setLanguage(newLanguage)
     localStorage.setItem('civicflow-language', newLanguage)
+  }
+
+  const getStatusLabel = (status) => {
+    const statusLabels = {
+      SUBMITTED: t.submitted,
+      UNDER_REVIEW: t.underReview,
+      IN_PROGRESS: t.inProgress,
+      RESOLVED: t.resolved,
+      REJECTED: t.rejected
+    }
+
+    return statusLabels[status] || status
+  }
+
+  const getStatusClass = (status) => {
+    if (status === 'RESOLVED') return 'resolved'
+    if (status === 'IN_PROGRESS' || status === 'UNDER_REVIEW') {
+      return 'progress'
+    }
+    return 'pending'
   }
 
   return (
@@ -197,47 +255,57 @@ function App() {
             <div className="stats">
               <div className="stat-box">
                 <small>{t.total}</small>
-                <h2>248</h2>
+                <h2>
+                  {dashboardLoading ? '...' : dashboard?.total ?? 0}
+                </h2>
               </div>
+
               <div className="stat-box">
                 <small>{t.resolved}</small>
-                <h2>186</h2>
+                <h2>
+                  {dashboardLoading ? '...' : dashboard?.resolved ?? 0}
+                </h2>
               </div>
+
               <div className="stat-box">
                 <small>{t.pending}</small>
-                <h2>62</h2>
+                <h2>
+                  {dashboardLoading ? '...' : dashboard?.pending ?? 0}
+                </h2>
               </div>
             </div>
 
             <div className="issue-list">
               <h4>{t.recent}</h4>
 
-              <div className="issue">
-                <span className="issue-icon">💡</span>
-                <div>
-                  <strong>Street Light Failure</strong>
-                  <small>{t.campus}</small>
-                </div>
-                <span className="status progress">{t.inProgress}</span>
-              </div>
+              {dashboardLoading && <p>{t.loading}</p>}
 
-              <div className="issue">
-                <span className="issue-icon">💧</span>
-                <div>
-                  <strong>Water Leakage</strong>
-                  <small>{t.building}</small>
-                </div>
-                <span className="status pending">{t.pending}</span>
-              </div>
+              {dashboardError && <p>{t.error}</p>}
 
-              <div className="issue">
-                <span className="issue-icon">🚧</span>
-                <div>
-                  <strong>Damaged Road</strong>
-                  <small>{t.entrance}</small>
-                </div>
-                <span className="status resolved">{t.resolved}</span>
-              </div>
+              {!dashboardLoading &&
+                !dashboardError &&
+                dashboard?.recent?.length === 0 && (
+                  <p>{t.empty}</p>
+                )}
+
+              {!dashboardLoading &&
+                !dashboardError &&
+                dashboard?.recent?.map((complaint) => (
+                  <div className="issue" key={complaint.id}>
+                    <span className="issue-icon">📋</span>
+
+                    <div>
+                      <strong>{complaint.title}</strong>
+                      <small>
+                        {complaint.category} · {complaint.location}
+                      </small>
+                    </div>
+
+                    <span className={`status ${getStatusClass(complaint.status)}`}>
+                      {getStatusLabel(complaint.status)}
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
         </div>

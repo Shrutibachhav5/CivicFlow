@@ -12,4 +12,8 @@ public interface ComplaintRepository
     List<Complaint> findByCitizenId(Long citizenId);
 
     List<Complaint> findByAssignedOfficerId(Long officerId);
+
+    long countByStatus(Complaint.Status status);
+
+    List<Complaint> findTop5ByOrderByCreatedAtDesc();
 }
