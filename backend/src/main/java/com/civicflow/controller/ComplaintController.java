@@ -3,6 +3,7 @@ package com.civicflow.controller;
 
 import com.civicflow.entity.Complaint;
 import com.civicflow.service.ComplaintService;
+import com.civicflow.service.DepartmentRecommendationService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -21,9 +22,13 @@ import java.util.List;
 public class ComplaintController {
 
     private final ComplaintService complaintService;
+    private final DepartmentRecommendationService recommendationService;
 
-    public ComplaintController(ComplaintService complaintService) {
+    public ComplaintController(
+            ComplaintService complaintService,
+            DepartmentRecommendationService recommendationService) {
         this.complaintService = complaintService;
+        this.recommendationService = recommendationService;
     }
 
     @PostMapping
@@ -39,9 +44,16 @@ public class ComplaintController {
                 request.location()
         );
 
+        DepartmentRecommendationService.Recommendation recommendation =
+                recommendationService.recommend(
+                        request.category(),
+                        request.title(),
+                        request.description()
+                );
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(toResponse(complaint));
+                .body(toResponse(complaint, recommendation));
     }
 
     @GetMapping
@@ -51,13 +63,23 @@ public class ComplaintController {
         List<ComplaintResponse> complaints =
                 complaintService.getMyComplaints(authentication.getName())
                         .stream()
-                        .map(ComplaintController::toResponse)
+                        .map(complaint -> toResponse(
+                                complaint,
+                                recommendationService.recommend(
+                                        complaint.getCategory(),
+                                        complaint.getTitle(),
+                                        complaint.getDescription()
+                                )
+                        ))
                         .toList();
 
         return ResponseEntity.ok(complaints);
     }
 
-    private static ComplaintResponse toResponse(Complaint complaint) {
+    private static ComplaintResponse toResponse(
+            Complaint complaint,
+            DepartmentRecommendationService.Recommendation recommendation) {
+
         return new ComplaintResponse(
                 complaint.getId(),
                 complaint.getTitle(),
@@ -65,7 +87,13 @@ public class ComplaintController {
                 complaint.getCategory(),
                 complaint.getLocation(),
                 complaint.getStatus(),
-                complaint.getCreatedAt()
+                complaint.getCreatedAt(),
+                recommendation.departmentId(),
+                recommendation.departmentName(),
+                recommendation.matchScore(),
+                recommendation.reason(),
+                recommendation.alternativeDepartments(),
+                recommendation.manualReviewRequired()
         );
     }
 
@@ -94,6 +122,12 @@ public class ComplaintController {
             String category,
             String location,
             Complaint.Status status,
-            LocalDateTime createdAt
+            LocalDateTime createdAt,
+            Long recommendedDepartmentId,
+            String recommendedDepartmentName,
+            int matchScore,
+            String recommendationReason,
+            List<DepartmentRecommendationService.DepartmentMatch> alternativeDepartments,
+            boolean manualReviewRequired
     ) {}
 }
