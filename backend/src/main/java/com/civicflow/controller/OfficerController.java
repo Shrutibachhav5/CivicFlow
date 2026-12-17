@@ -1,0 +1,74 @@
+
+package com.civicflow.controller;
+
+import com.civicflow.entity.Complaint;
+import com.civicflow.service.OfficerComplaintService;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/officer/complaints")
+public class OfficerController {
+
+    private final OfficerComplaintService complaintService;
+
+    public OfficerController(OfficerComplaintService complaintService) {
+        this.complaintService = complaintService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ComplaintResponse>> getAllComplaints() {
+
+        List<ComplaintResponse> complaints =
+                complaintService.getAllComplaints()
+                        .stream()
+                        .map(OfficerController::toResponse)
+                        .toList();
+
+        return ResponseEntity.ok(complaints);
+    }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<ComplaintResponse> updateStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody StatusRequest request) {
+
+        Complaint complaint = complaintService.updateComplaintStatus(
+                id, request.status());
+
+        return ResponseEntity.ok(toResponse(complaint));
+    }
+
+    private static ComplaintResponse toResponse(Complaint complaint) {
+        return new ComplaintResponse(
+                complaint.getId(),
+                complaint.getTitle(),
+                complaint.getDescription(),
+                complaint.getCategory(),
+                complaint.getLocation(),
+                complaint.getStatus(),
+                complaint.getCreatedAt()
+        );
+    }
+
+    public record StatusRequest(
+            @NotNull Complaint.Status status
+    ) {}
+
+    public record ComplaintResponse(
+            Long id,
+            String title,
+            String description,
+            String category,
+            String location,
+            Complaint.Status status,
+            LocalDateTime createdAt
+    ) {}
+}
