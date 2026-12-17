@@ -31,10 +31,51 @@ public class ComplaintController {
         this.recommendationService = recommendationService;
     }
 
+    @PostMapping("/check-duplicates")
+    public ResponseEntity<DuplicateCheckResponse> checkDuplicates(
+            @Valid @RequestBody ComplaintRequest request) {
+
+        List<ComplaintService.DuplicateMatch> matches =
+                complaintService.findPotentialDuplicates(
+                        request.title(),
+                        request.description(),
+                        request.category(),
+                        request.location()
+                );
+
+        return ResponseEntity.ok(
+                new DuplicateCheckResponse(
+                        !matches.isEmpty(),
+                        matches,
+                        matches.isEmpty()
+                                ? "No similar complaints found."
+                                : "Potentially similar complaints were found. Please review them."
+                )
+        );
+    }
+
     @PostMapping
-    public ResponseEntity<ComplaintResponse> submitComplaint(
+    public ResponseEntity<?> submitComplaint(
             @Valid @RequestBody ComplaintRequest request,
             Authentication authentication) {
+
+        List<ComplaintService.DuplicateMatch> matches =
+                complaintService.findPotentialDuplicates(
+                        request.title(),
+                        request.description(),
+                        request.category(),
+                        request.location()
+                );
+
+        if (!matches.isEmpty() && !request.allowSimilar()) {
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(new DuplicateCheckResponse(
+                            true,
+                            matches,
+                            "Similar complaints exist. Review them or confirm that you want to submit anyway."
+                    ));
+        }
 
         Complaint complaint = complaintService.submitComplaint(
                 authentication.getName(),
@@ -112,7 +153,15 @@ public class ComplaintController {
 
             @NotBlank
             @Size(max = 255)
-            String location
+            String location,
+
+            boolean allowSimilar
+    ) {}
+
+    public record DuplicateCheckResponse(
+            boolean possibleDuplicatesFound,
+            List<ComplaintService.DuplicateMatch> matches,
+            String message
     ) {}
 
     public record ComplaintResponse(

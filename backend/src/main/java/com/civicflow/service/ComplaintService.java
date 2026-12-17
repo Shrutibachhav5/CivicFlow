@@ -7,10 +7,17 @@ import com.civicflow.repository.ComplaintRepository;
 import com.civicflow.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class ComplaintService {
+
+    private static final int DUPLICATE_THRESHOLD = 55;
 
     private final ComplaintRepository complaintRepository;
     private final UserRepository userRepository;
@@ -49,6 +56,82 @@ public class ComplaintService {
         return complaintRepository.save(complaint);
     }
 
+    public List<DuplicateMatch> findPotentialDuplicates(
+            String title,
+            String description,
+            String category,
+            String location) {
+
+        Set<String> submittedWords = getWords(title + " " + description);
+        Set<String> submittedLocation = getWords(location);
+
+        return complaintRepository.findAllByOrderByCreatedAtDesc()
+                .stream()
+                .filter(complaint ->
+                        complaint.getStatus() != Complaint.Status.REJECTED)
+                .filter(complaint ->
+                        complaint.getCategory() != null
+                        && complaint.getCategory().equalsIgnoreCase(category))
+                .map(complaint -> {
+                    Set<String> existingWords = getWords(
+                            complaint.getTitle() + " "
+                            + complaint.getDescription());
+
+                    Set<String> existingLocation =
+                            getWords(complaint.getLocation());
+
+                    double locationSimilarity = similarity(
+                            submittedLocation, existingLocation);
+
+                    double textSimilarity = similarity(
+                            submittedWords, existingWords);
+
+                    int score = (int) Math.round(
+                            20 + (30 * locationSimilarity)
+                            + (50 * textSimilarity));
+
+                    return new DuplicateMatch(
+                            complaint.getId(),
+                            complaint.getTitle(),
+                            complaint.getCategory(),
+                            complaint.getLocation(),
+                            complaint.getStatus().name(),
+                            score
+                    );
+                })
+                .filter(match -> match.matchScore() >= DUPLICATE_THRESHOLD)
+                .limit(5)
+                .toList();
+    }
+
+    private Set<String> getWords(String text) {
+        if (text == null || text.isBlank()) {
+            return Set.of();
+        }
+
+        return Arrays.stream(
+                        text.toLowerCase(Locale.ROOT)
+                                .replaceAll("[^\\p{L}\\p{N}\\s]", " ")
+                                .trim()
+                                .split("\\s+"))
+                .filter(word -> word.length() > 1)
+                .collect(Collectors.toCollection(HashSet::new));
+    }
+
+    private double similarity(Set<String> first, Set<String> second) {
+        if (first.isEmpty() || second.isEmpty()) {
+            return 0.0;
+        }
+
+        Set<String> intersection = new HashSet<>(first);
+        intersection.retainAll(second);
+
+        Set<String> union = new HashSet<>(first);
+        union.addAll(second);
+
+        return (double) intersection.size() / union.size();
+    }
+
     public List<Complaint> getMyComplaints(String email) {
 
         User citizen = userRepository.findByEmail(email)
@@ -57,4 +140,13 @@ public class ComplaintService {
 
         return complaintRepository.findByCitizenId(citizen.getId());
     }
+
+    public record DuplicateMatch(
+            Long id,
+            String title,
+            String category,
+            String location,
+            String status,
+            int matchScore
+    ) {}
 }

@@ -16,4 +16,6 @@ public interface ComplaintRepository
     long countByStatus(Complaint.Status status);
 
     List<Complaint> findTop5ByOrderByCreatedAtDesc();
+
+    List<Complaint> findAllByOrderByCreatedAtDesc();
 }
