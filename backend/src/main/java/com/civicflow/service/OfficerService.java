@@ -4,8 +4,10 @@ package com.civicflow.service;
 import com.civicflow.entity.User;
 import com.civicflow.repository.UserRepository;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OfficerService {
@@ -37,5 +39,21 @@ public class OfficerService {
         officer.setRole(User.Role.OFFICER);
 
         return userRepository.save(officer);
+    }
+
+    public void resetOfficerPassword(Long officerId, String newPassword) {
+
+        User officer = userRepository.findById(officerId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Officer not found"));
+
+        if (officer.getRole() != User.Role.OFFICER) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Selected user is not an officer");
+        }
+
+        officer.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(officer);
     }
 }

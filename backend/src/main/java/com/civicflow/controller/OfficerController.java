@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -19,15 +20,18 @@ public class OfficerController {
 
     private final OfficerComplaintService complaintService;
 
-    public OfficerController(OfficerComplaintService complaintService) {
+    public OfficerController(
+            OfficerComplaintService complaintService) {
         this.complaintService = complaintService;
     }
 
     @GetMapping
-    public ResponseEntity<List<ComplaintResponse>> getAllComplaints() {
+    public ResponseEntity<List<ComplaintResponse>> getAssignedComplaints(
+            Authentication authentication) {
 
         List<ComplaintResponse> complaints =
-                complaintService.getAllComplaints()
+                complaintService.getAssignedComplaints(
+                        authentication.getName())
                         .stream()
                         .map(OfficerController::toResponse)
                         .toList();
@@ -38,15 +42,21 @@ public class OfficerController {
     @PutMapping("/{id}/status")
     public ResponseEntity<ComplaintResponse> updateStatus(
             @PathVariable Long id,
-            @Valid @RequestBody StatusRequest request) {
+            @Valid @RequestBody StatusRequest request,
+            Authentication authentication) {
 
-        Complaint complaint = complaintService.updateComplaintStatus(
-                id, request.status());
+        Complaint complaint =
+                complaintService.updateComplaintStatus(
+                        id,
+                        authentication.getName(),
+                        request.status());
 
         return ResponseEntity.ok(toResponse(complaint));
     }
 
-    private static ComplaintResponse toResponse(Complaint complaint) {
+    private static ComplaintResponse toResponse(
+            Complaint complaint) {
+
         return new ComplaintResponse(
                 complaint.getId(),
                 complaint.getTitle(),

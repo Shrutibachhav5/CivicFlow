@@ -43,6 +43,20 @@ public class AdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PutMapping("/{id}/password")
+    public ResponseEntity<PasswordResetResponse> resetOfficerPassword(
+            @PathVariable Long id,
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        officerService.resetOfficerPassword(id, request.password());
+
+        return ResponseEntity.ok(
+                new PasswordResetResponse(
+                        "Officer password updated successfully"
+                )
+        );
+    }
+
     public record OfficerRequest(
             @NotBlank
             @Size(max = 100)
@@ -57,10 +71,18 @@ public class AdminController {
             String password
     ) {}
 
+    public record ResetPasswordRequest(
+            @NotBlank
+            @Size(min = 8, max = 72)
+            String password
+    ) {}
+
     public record OfficerResponse(
             Long id,
             String fullName,
             String email,
             User.Role role
     ) {}
+
+    public record PasswordResetResponse(String message) {}
 }
