@@ -1,4 +1,3 @@
-
 package com.civicflow.service;
 
 import com.civicflow.entity.Complaint;
@@ -18,12 +17,16 @@ public class OfficerComplaintService {
 
     private final ComplaintRepository complaintRepository;
     private final UserRepository userRepository;
+    private final ComplaintActivityService activityService;
 
     public OfficerComplaintService(
             ComplaintRepository complaintRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            ComplaintActivityService activityService) {
+
         this.complaintRepository = complaintRepository;
         this.userRepository = userRepository;
+        this.activityService = activityService;
     }
 
     private User getOfficer(String email) {
@@ -57,6 +60,12 @@ public class OfficerComplaintService {
 
         User officer = getOfficer(email);
 
+        if (status == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Status is required");
+        }
+
         Complaint complaint = complaintRepository.findById(complaintId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Complaint not found"));
@@ -70,8 +79,23 @@ public class OfficerComplaintService {
                     "This complaint is not assigned to you");
         }
 
+        Complaint.Status previousStatus = complaint.getStatus();
+
+        if (previousStatus == status) {
+            return complaint;
+        }
+
         complaint.setStatus(status);
 
-        return complaintRepository.save(complaint);
+        Complaint savedComplaint =
+                complaintRepository.save(complaint);
+
+        activityService.recordStatusChange(
+                savedComplaint,
+                officer,
+                previousStatus,
+                status);
+
+        return savedComplaint;
     }
 }

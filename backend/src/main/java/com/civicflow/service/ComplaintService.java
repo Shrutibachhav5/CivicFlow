@@ -1,11 +1,12 @@
-
 package com.civicflow.service;
 
 import com.civicflow.entity.Complaint;
 import com.civicflow.entity.User;
 import com.civicflow.repository.ComplaintRepository;
 import com.civicflow.repository.UserRepository;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -21,14 +22,19 @@ public class ComplaintService {
 
     private final ComplaintRepository complaintRepository;
     private final UserRepository userRepository;
+    private final ComplaintActivityService activityService;
 
     public ComplaintService(
             ComplaintRepository complaintRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            ComplaintActivityService activityService) {
+
         this.complaintRepository = complaintRepository;
         this.userRepository = userRepository;
+        this.activityService = activityService;
     }
 
+    @Transactional
     public Complaint submitComplaint(
             String email,
             String title,
@@ -53,7 +59,12 @@ public class ComplaintService {
         complaint.setCitizen(citizen);
         complaint.setStatus(Complaint.Status.SUBMITTED);
 
-        return complaintRepository.save(complaint);
+        Complaint savedComplaint =
+                complaintRepository.save(complaint);
+
+        activityService.recordSubmission(savedComplaint, citizen);
+
+        return savedComplaint;
     }
 
     public List<DuplicateMatch> findPotentialDuplicates(

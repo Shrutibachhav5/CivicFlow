@@ -1,4 +1,3 @@
-
 package com.civicflow.controller;
 
 import com.civicflow.entity.Complaint;
@@ -9,6 +8,8 @@ import jakarta.validation.constraints.NotNull;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/admin/complaints")
@@ -24,12 +25,14 @@ public class AdminComplaintController {
     @PutMapping("/{id}/assign")
     public ResponseEntity<AssignmentResponse> assignComplaint(
             @PathVariable Long id,
-            @Valid @RequestBody AssignmentRequest request) {
+            @Valid @RequestBody AssignmentRequest request,
+            Principal principal) {
 
         Complaint complaint = assignmentService.assignComplaint(
                 id,
                 request.departmentId(),
-                request.officerId()
+                request.officerId(),
+                principal.getName()
         );
 
         AssignmentResponse response = new AssignmentResponse(

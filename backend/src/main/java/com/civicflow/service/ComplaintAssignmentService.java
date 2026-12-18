@@ -1,4 +1,3 @@
-
 package com.civicflow.service;
 
 import com.civicflow.entity.Complaint;
@@ -19,22 +18,26 @@ public class ComplaintAssignmentService {
     private final ComplaintRepository complaintRepository;
     private final DepartmentRepository departmentRepository;
     private final UserRepository userRepository;
+    private final ComplaintActivityService activityService;
 
     public ComplaintAssignmentService(
             ComplaintRepository complaintRepository,
             DepartmentRepository departmentRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            ComplaintActivityService activityService) {
 
         this.complaintRepository = complaintRepository;
         this.departmentRepository = departmentRepository;
         this.userRepository = userRepository;
+        this.activityService = activityService;
     }
 
     @Transactional
     public Complaint assignComplaint(
             Long complaintId,
             Long departmentId,
-            Long officerId) {
+            Long officerId,
+            String adminEmail) {
 
         Complaint complaint = complaintRepository.findById(complaintId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -51,6 +54,17 @@ public class ComplaintAssignmentService {
                         HttpStatus.NOT_FOUND,
                         "Officer not found"));
 
+        User admin = userRepository.findByEmail(adminEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Admin not found"));
+
+        if (admin.getRole() != User.Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Admin access required");
+        }
+
         if (officer.getRole() != User.Role.OFFICER) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -60,6 +74,11 @@ public class ComplaintAssignmentService {
         complaint.setDepartment(department);
         complaint.setAssignedOfficer(officer);
 
-        return complaintRepository.save(complaint);
+        Complaint savedComplaint =
+                complaintRepository.save(complaint);
+
+        activityService.recordAssignment(savedComplaint, admin);
+
+        return savedComplaint;
     }
 }
