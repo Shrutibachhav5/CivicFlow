@@ -2,345 +2,820 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-const translations = {
+const API = 'http://localhost:8080'
+
+const words = {
   en: {
-    features: 'Features',
-    about: 'About',
-    contact: 'Contact',
-    login: 'Log In',
-    getStarted: 'Get Started',
-    tagline: 'SMART ISSUE MANAGEMENT PLATFORM',
-    heading1: 'Report Issues.',
-    heading2: 'Track Progress.',
-    heading3: 'Build Better Communities.',
-    intro: 'A smarter way to report infrastructure problems, connect with responsible teams, and track every issue until it is resolved.',
-    report: 'Report an Issue',
-    explore: 'Explore Platform',
-    tracking: '✓ Transparent tracking',
-    accountability: '✓ Accountable resolution',
-    overview: 'OVERVIEW',
-    dashboard: 'Issue Dashboard',
-    total: 'Total Issues',
-    resolved: 'Resolved',
-    pending: 'Pending',
-    recent: 'Recent Reports',
-    inProgress: 'In Progress',
-    underReview: 'Under Review',
-    submitted: 'Submitted',
-    rejected: 'Rejected',
-    loading: 'Loading complaints...',
-    error: 'Dashboard data is currently unavailable.',
-    empty: 'No complaints have been submitted yet.',
-    why: 'WHY CIVICFLOW?',
-    sectionTitle: 'From reporting to resolution',
-    sectionIntro: 'Every issue matters. Every update counts.',
-    feature1: '01. Easy Reporting',
-    feature1Desc: 'Report problems with photos, descriptions and location details.',
-    feature2: '02. Real-time Tracking',
-    feature2Desc: 'Follow your complaint from submission to final resolution.',
-    feature3: '03. Accountable Teams',
-    feature3Desc: 'Administrators assign issues and workers provide progress updates.',
-    footer: 'Making communities more responsive, one issue at a time.',
-    copyright: '© 2026 CivicFlow. All rights reserved.'
+    home: 'Home', features: 'Features', login: 'Login', register: 'Register',
+    getStarted: 'Get Started', tagline: 'SMART CIVIC ISSUE MANAGEMENT PLATFORM',
+    hero1: 'Report Issues.', hero2: 'Track Progress.',
+    hero3: 'Build Better Communities.',
+    intro: 'Report civic problems, connect with the right departments and follow every complaint until resolution.',
+    report: 'Report an Issue', dashboard: 'Live Issue Dashboard',
+    total: 'Total Issues', resolved: 'Resolved', pending: 'Pending',
+    recent: 'Recent Complaints', why: 'WHY CIVICFLOW?',
+    featureHeading: 'From Complaint to Resolution',
+    f1: 'Easy Complaint Registration',
+    f1d: 'Register civic problems with details and location.',
+    f2: 'Smart Duplicate Detection',
+    f2d: 'Find similar complaints before submitting.',
+    f3: 'Department Recommendation',
+    f3d: 'Help route complaints to the appropriate department.',
+    welcome: 'Welcome Back', loginHeading: 'Login to CivicFlow',
+    registerHeading: 'Create Your Account',
+    loginSub: 'Access your citizen dashboard.',
+    registerSub: 'Join CivicFlow and make your community better.',
+    name: 'Full Name', email: 'Email Address', password: 'Password',
+    confirm: 'Confirm Password', loginButton: 'Login',
+    registerButton: 'Create Account', noAccount: "Don't have an account?",
+    hasAccount: 'Already have an account?', back: 'Back to Home',
+    dashboardHeading: 'Citizen Dashboard',
+    dashboardSub: 'Manage and track your civic complaints.',
+    newComplaint: 'Submit a Complaint', title: 'Complaint Title',
+    description: 'Description', category: 'Category', location: 'Location',
+    choose: 'Choose a category', garbage: 'Garbage / Waste',
+    water: 'Water Supply', road: 'Road Damage',
+    streetlight: 'Streetlight', drainage: 'Drainage', other: 'Other',
+    submit: 'Check & Submit Complaint', myComplaints: 'My Complaints',
+    noComplaints: 'You have not submitted any complaints yet.',
+    logout: 'Logout', status: 'Status', submitted: 'Submitted',
+    underReview: 'Under Review', inProgress: 'In Progress',
+    rejected: 'Rejected', duplicate: 'Similar Complaints Found',
+    duplicateInfo: 'Some similar complaints already exist. Please review them.',
+    similarity: 'Similarity', submitAnyway: 'Submit Anyway',
+    revise: 'Go Back and Review', success: 'Complaint submitted successfully!',
+    passwordMismatch: 'Passwords do not match.',
+    passwordLength: 'Password must contain at least 8 characters.',
+    genericError: 'Something went wrong. Please try again.',
+    loading: 'Loading...', loadingDashboard: 'Loading dashboard...',
+    dashboardError: 'Could not load dashboard data.',
+    empty: 'No complaints yet.', footer: 'Building better communities through accountable civic services.',
+    language: 'Language'
   },
-
   mr: {
-    features: 'वैशिष्ट्ये',
-    about: 'आमच्याबद्दल',
-    contact: 'संपर्क',
-    login: 'लॉग इन',
-    getStarted: 'सुरू करा',
+    home: 'मुख्यपृष्ठ', features: 'वैशिष्ट्ये', login: 'लॉग इन',
+    register: 'नोंदणी', getStarted: 'सुरू करा',
     tagline: 'स्मार्ट नागरी समस्या व्यवस्थापन प्लॅटफॉर्म',
-    heading1: 'समस्या नोंदवा.',
-    heading2: 'प्रगतीचा मागोवा घ्या.',
-    heading3: 'समुदाय अधिक चांगला बनवा.',
-    intro: 'पायाभूत सुविधांशी संबंधित समस्या नोंदवा, जबाबदार विभागांशी संपर्क साधा आणि समस्येचे निराकरण होईपर्यंत प्रगतीचा मागोवा घ्या.',
-    report: 'समस्या नोंदवा',
-    explore: 'प्लॅटफॉर्म पहा',
-    tracking: '✓ पारदर्शक मागोवा',
-    accountability: '✓ जबाबदार निराकरण',
-    overview: 'आढावा',
-    dashboard: 'समस्या डॅशबोर्ड',
-    total: 'एकूण समस्या',
-    resolved: 'निराकरण झालेल्या',
-    pending: 'प्रलंबित',
-    recent: 'अलीकडील तक्रारी',
-    inProgress: 'काम सुरू आहे',
-    underReview: 'तपासणी सुरू आहे',
-    submitted: 'नोंदवलेली',
-    rejected: 'नाकारलेली',
-    loading: 'तक्रारी लोड होत आहेत...',
-    error: 'डॅशबोर्डची माहिती सध्या उपलब्ध नाही.',
-    empty: 'अद्याप कोणतीही तक्रार नोंदवलेली नाही.',
-    why: 'सिविकफ्लो का?',
-    sectionTitle: 'तक्रारीपासून निराकरणापर्यंत',
-    sectionIntro: 'प्रत्येक समस्या महत्त्वाची आहे. प्रत्येक अपडेट महत्त्वाचा आहे.',
-    feature1: '०१. सोपी तक्रार नोंदणी',
-    feature1Desc: 'फोटो, वर्णन आणि ठिकाणासह समस्या नोंदवा.',
-    feature2: '०२. प्रगतीचा मागोवा',
-    feature2Desc: 'तक्रार नोंदवल्यापासून निराकरण होईपर्यंत स्थिती पहा.',
-    feature3: '०३. जबाबदार विभाग',
-    feature3Desc: 'प्रशासक समस्या संबंधित विभागाला देतात आणि कर्मचारी अपडेट देतात.',
-    footer: 'प्रत्येक समस्येच्या निराकरणातून समुदाय अधिक सक्षम बनवूया.',
-    copyright: '© २०२६ सिविकफ्लो. सर्व हक्क राखीव.'
+    hero1: 'समस्या नोंदवा.', hero2: 'प्रगती पाहा.',
+    hero3: 'समुदाय सक्षम करा.',
+    intro: 'नागरी समस्या नोंदवा आणि निराकरण होईपर्यंत तक्रारीचा मागोवा घ्या.',
+    report: 'तक्रार नोंदवा', dashboard: 'थेट तक्रार डॅशबोर्ड',
+    total: 'एकूण तक्रारी', resolved: 'निराकरण झालेल्या',
+    pending: 'प्रलंबित', recent: 'अलीकडील तक्रारी',
+    why: 'सिविकफ्लो का?', featureHeading: 'तक्रारीपासून निराकरणापर्यंत',
+    f1: 'सोपी तक्रार नोंदणी', f1d: 'नागरी समस्या तपशीलासह नोंदवा.',
+    f2: 'स्मार्ट डुप्लिकेट तपासणी', f2d: 'समान तक्रारी शोधा.',
+    f3: 'विभागाची शिफारस', f3d: 'योग्य विभागाकडे तक्रार पाठवा.',
+    welcome: 'पुन्हा स्वागत आहे', loginHeading: 'सिविकफ्लोमध्ये लॉग इन करा',
+    registerHeading: 'तुमचे खाते तयार करा',
+    loginSub: 'तुमच्या नागरिक डॅशबोर्डमध्ये प्रवेश करा.',
+    registerSub: 'सिविकफ्लोमध्ये सहभागी व्हा.',
+    name: 'पूर्ण नाव', email: 'ईमेल पत्ता', password: 'पासवर्ड',
+    confirm: 'पासवर्ड पुन्हा टाका', loginButton: 'लॉग इन',
+    registerButton: 'खाते तयार करा', noAccount: 'खाते नाही?',
+    hasAccount: 'आधीच खाते आहे?', back: 'मुख्यपृष्ठावर परत',
+    dashboardHeading: 'नागरिक डॅशबोर्ड',
+    dashboardSub: 'तुमच्या नागरी तक्रारी व्यवस्थापित करा.',
+    newComplaint: 'नवीन तक्रार नोंदवा', title: 'तक्रारीचे शीर्षक',
+    description: 'समस्येचे वर्णन', category: 'तक्रारीचा प्रकार',
+    location: 'ठिकाण', choose: 'प्रकार निवडा',
+    garbage: 'कचरा / स्वच्छता', water: 'पाणीपुरवठा',
+    road: 'रस्त्यांची दुरवस्था', streetlight: 'पथदिवे',
+    drainage: 'गटार व्यवस्था', other: 'इतर',
+    submit: 'तपासा आणि तक्रार नोंदवा', myComplaints: 'माझ्या तक्रारी',
+    noComplaints: 'अद्याप तक्रारी नोंदवलेल्या नाहीत.',
+    logout: 'लॉग आउट', status: 'स्थिती', submitted: 'नोंदवलेली',
+    underReview: 'तपासणी सुरू', inProgress: 'काम सुरू',
+    rejected: 'नाकारलेली', duplicate: 'समान तक्रारी आढळल्या',
+    duplicateInfo: 'यासारख्या तक्रारी आधीच नोंदवल्या आहेत.',
+    similarity: 'साम्य', submitAnyway: 'तरीही तक्रार नोंदवा',
+    revise: 'परत जाऊन तपासा', success: 'तक्रार यशस्वीरित्या नोंदवली!',
+    passwordMismatch: 'दोन्ही पासवर्ड जुळत नाहीत.',
+    passwordLength: 'पासवर्ड किमान ८ अक्षरांचा असावा.',
+    genericError: 'काहीतरी चूक झाली. पुन्हा प्रयत्न करा.',
+    loading: 'लोड होत आहे...', loadingDashboard: 'डॅशबोर्ड लोड होत आहे...',
+    dashboardError: 'डॅशबोर्ड माहिती उपलब्ध नाही.',
+    empty: 'अद्याप तक्रारी नाहीत.',
+    footer: 'जबाबदार नागरी सेवांमधून सक्षम समुदाय घडवूया.',
+    language: 'भाषा'
   },
-
   hi: {
-    features: 'विशेषताएँ',
-    about: 'हमारे बारे में',
-    contact: 'संपर्क',
-    login: 'लॉग इन',
-    getStarted: 'शुरू करें',
+    home: 'होम', features: 'विशेषताएँ', login: 'लॉग इन',
+    register: 'रजिस्टर', getStarted: 'शुरू करें',
     tagline: 'स्मार्ट नागरिक समस्या प्रबंधन प्लेटफ़ॉर्म',
-    heading1: 'समस्याएँ दर्ज करें।',
-    heading2: 'प्रगति पर नज़र रखें।',
-    heading3: 'समुदाय को बेहतर बनाएँ।',
-    intro: 'बुनियादी सुविधाओं से जुड़ी समस्याएँ दर्ज करें, संबंधित विभागों से जुड़ें और समाधान होने तक हर शिकायत की प्रगति देखें।',
-    report: 'समस्या दर्ज करें',
-    explore: 'प्लेटफ़ॉर्म देखें',
-    tracking: '✓ पारदर्शी ट्रैकिंग',
-    accountability: '✓ जवाबदेह समाधान',
-    overview: 'अवलोकन',
-    dashboard: 'समस्या डैशबोर्ड',
-    total: 'कुल समस्याएँ',
-    resolved: 'हल हुईं',
-    pending: 'लंबित',
-    recent: 'हाल की शिकायतें',
-    inProgress: 'कार्य प्रगति पर',
-    underReview: 'समीक्षाधीन',
-    submitted: 'दर्ज की गई',
-    rejected: 'अस्वीकृत',
-    loading: 'शिकायतें लोड हो रही हैं...',
-    error: 'डैशबोर्ड का डेटा अभी उपलब्ध नहीं है।',
-    empty: 'अभी तक कोई शिकायत दर्ज नहीं की गई है।',
-    why: 'सिविकफ्लो क्यों?',
-    sectionTitle: 'शिकायत से समाधान तक',
-    sectionIntro: 'हर समस्या महत्वपूर्ण है। हर अपडेट मायने रखता है।',
-    feature1: '०१. आसान शिकायत दर्ज करना',
-    feature1Desc: 'फोटो, विवरण और स्थान के साथ समस्याएँ दर्ज करें।',
-    feature2: '०२. रियल-टाइम ट्रैकिंग',
-    feature2Desc: 'शिकायत दर्ज होने से समाधान तक उसकी स्थिति देखें।',
-    feature3: '०३. जवाबदेह टीमें',
-    feature3Desc: 'प्रशासक शिकायतें संबंधित विभाग को सौंपते हैं और कर्मचारी अपडेट देते हैं।',
-    footer: 'हर समस्या के समाधान से समुदाय को बेहतर बनाएँ।',
-    copyright: '© २०२६ सिविकफ्लो. सर्वाधिकार सुरक्षित.'
+    hero1: 'समस्याएँ दर्ज करें.', hero2: 'प्रगति देखें.',
+    hero3: 'समुदाय बेहतर बनाएँ.',
+    intro: 'नागरिक समस्याएँ दर्ज करें और समाधान होने तक शिकायत ट्रैक करें।',
+    report: 'शिकायत दर्ज करें', dashboard: 'लाइव शिकायत डैशबोर्ड',
+    total: 'कुल शिकायतें', resolved: 'हल हुईं',
+    pending: 'लंबित', recent: 'हाल की शिकायतें',
+    why: 'सिविकफ्लो क्यों?', featureHeading: 'शिकायत से समाधान तक',
+    f1: 'आसान शिकायत पंजीकरण', f1d: 'नागरिक समस्याएँ दर्ज करें।',
+    f2: 'स्मार्ट डुप्लिकेट जाँच', f2d: 'समान शिकायतें खोजें।',
+    f3: 'विभाग की सिफारिश', f3d: 'शिकायत सही विभाग तक पहुँचाएँ।',
+    welcome: 'वापस स्वागत है', loginHeading: 'सिविकफ्लो में लॉग इन करें',
+    registerHeading: 'अपना खाता बनाएँ',
+    loginSub: 'अपने नागरिक डैशबोर्ड तक पहुँचें।',
+    registerSub: 'सिविकफ्लो से जुड़ें।',
+    name: 'पूरा नाम', email: 'ईमेल पता', password: 'पासवर्ड',
+    confirm: 'पासवर्ड दोबारा लिखें', loginButton: 'लॉग इन',
+    registerButton: 'खाता बनाएँ', noAccount: 'खाता नहीं है?',
+    hasAccount: 'पहले से खाता है?', back: 'होम पर वापस जाएँ',
+    dashboardHeading: 'नागरिक डैशबोर्ड',
+    dashboardSub: 'अपनी नागरिक शिकायतों को ट्रैक करें।',
+    newComplaint: 'नई शिकायत दर्ज करें', title: 'शिकायत का शीर्षक',
+    description: 'समस्या का विवरण', category: 'श्रेणी',
+    location: 'स्थान', choose: 'श्रेणी चुनें',
+    garbage: 'कचरा / सफाई', water: 'जल आपूर्ति',
+    road: 'सड़क की समस्या', streetlight: 'स्ट्रीटलाइट',
+    drainage: 'जल निकासी', other: 'अन्य',
+    submit: 'जाँचें और शिकायत दर्ज करें', myComplaints: 'मेरी शिकायतें',
+    noComplaints: 'अभी तक कोई शिकायत दर्ज नहीं हुई।',
+    logout: 'लॉग आउट', status: 'स्थिति', submitted: 'दर्ज',
+    underReview: 'समीक्षाधीन', inProgress: 'कार्य प्रगति पर',
+    rejected: 'अस्वीकृत', duplicate: 'समान शिकायतें मिलीं',
+    duplicateInfo: 'ऐसी शिकायतें पहले से दर्ज हैं।',
+    similarity: 'समानता', submitAnyway: 'फिर भी दर्ज करें',
+    revise: 'वापस जाकर जाँचें', success: 'शिकायत सफलतापूर्वक दर्ज हुई!',
+    passwordMismatch: 'दोनों पासवर्ड मेल नहीं खाते।',
+    passwordLength: 'पासवर्ड कम से कम ८ अक्षरों का होना चाहिए।',
+    genericError: 'कुछ गलत हुआ। फिर प्रयास करें।',
+    loading: 'लोड हो रहा है...', loadingDashboard: 'डैशबोर्ड लोड हो रहा है...',
+    dashboardError: 'डैशबोर्ड डेटा उपलब्ध नहीं है।',
+    empty: 'अभी कोई शिकायत नहीं है।',
+    footer: 'जवाबदेह नागरिक सेवाओं से बेहतर समुदाय बनाएँ।',
+    language: 'भाषा'
   }
 }
 
+const emptyComplaint = {
+  title: '',
+  description: '',
+  category: '',
+  location: ''
+}
+
 function App() {
-  const [language, setLanguage] = useState(() => {
-    const savedLanguage = localStorage.getItem('civicflow-language')
-    return translations[savedLanguage] ? savedLanguage : 'en'
-  })
-
+  const [page, setPage] = useState(window.location.pathname)
+  const [language, setLanguage] = useState(
+    localStorage.getItem('civicflow-language') || 'en'
+  )
+  const [user, setUser] = useState(null)
+  const [accountLoading, setAccountLoading] = useState(true)
   const [dashboard, setDashboard] = useState(null)
-  const [dashboardLoading, setDashboardLoading] = useState(true)
-  const [dashboardError, setDashboardError] = useState(false)
+  const [myComplaints, setMyComplaints] = useState([])
+  const [form, setForm] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+  })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [complaint, setComplaint] = useState(emptyComplaint)
+  const [complaintError, setComplaintError] = useState('')
+  const [message, setMessage] = useState('')
+  const [pendingComplaint, setPendingComplaint] = useState(null)
+  const [duplicates, setDuplicates] = useState([])
+  const [showDuplicates, setShowDuplicates] = useState(false)
 
-  const t = translations[language]
+  const t = words[language] || words.en
+
+  function navigate(path) {
+    window.history.pushState({}, '', path)
+    setPage(path)
+    setError('')
+    setComplaintError('')
+    setMessage('')
+    window.scrollTo(0, 0)
+  }
 
   useEffect(() => {
-    const loadDashboard = async () => {
+    function onPopState() {
+      setPage(window.location.pathname)
+      window.scrollTo(0, 0)
+    }
+
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  async function api(path, options = {}) {
+    const response = await fetch(`${API}${path}`, {
+      ...options,
+      credentials: 'include',
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...options.headers
+      }
+    })
+
+    let data = null
+    try {
+      data = await response.json()
+    } catch {
+      data = null
+    }
+
+    return { response, data }
+  }
+
+  async function loadDashboard() {
+    try {
+      const { response, data } = await api('/api/public/dashboard')
+      if (response.ok) setDashboard(data)
+    } catch (e) {
+      console.error('Dashboard:', e)
+    }
+  }
+
+  async function loadMyComplaints() {
+    try {
+      const { response, data } = await api('/api/citizen/complaints')
+      if (response.ok && Array.isArray(data)) setMyComplaints(data)
+    } catch (e) {
+      console.error('Complaints:', e)
+    }
+  }
+
+  useEffect(() => {
+    loadDashboard()
+
+    async function restoreSession() {
       try {
-        const response = await fetch(
-          'http://localhost:8080/api/public/dashboard'
-        )
-
-        if (!response.ok) {
-          throw new Error('Dashboard request failed')
+        const { response, data } = await api('/api/auth/me')
+        if (response.ok) {
+          setUser(data)
+          const complaints = await api('/api/citizen/complaints')
+          if (complaints.response.ok && Array.isArray(complaints.data)) {
+            setMyComplaints(complaints.data)
+          }
+          if (window.location.pathname === '/login' ||
+              window.location.pathname === '/register') {
+            window.history.replaceState({}, '', '/dashboard')
+            setPage('/dashboard')
+          }
         }
-
-        const data = await response.json()
-        setDashboard(data)
-        setDashboardError(false)
-      } catch (error) {
-        console.error('Dashboard error:', error)
-        setDashboardError(true)
+      } catch (e) {
+        console.error('Session:', e)
       } finally {
-        setDashboardLoading(false)
+        setAccountLoading(false)
       }
     }
 
-    loadDashboard()
+    restoreSession()
   }, [])
 
-  const changeLanguage = (newLanguage) => {
-    setLanguage(newLanguage)
-    localStorage.setItem('civicflow-language', newLanguage)
+  function changeLanguage(value) {
+    setLanguage(value)
+    localStorage.setItem('civicflow-language', value)
   }
 
-  const getStatusLabel = (status) => {
-    const statusLabels = {
+  async function handleAuth(event) {
+    event.preventDefault()
+    setError('')
+
+    const registering = page === '/register'
+
+    if (registering && form.password.length < 8) {
+      setError(t.passwordLength)
+      return
+    }
+
+    if (registering && form.password !== form.confirmPassword) {
+      setError(t.passwordMismatch)
+      return
+    }
+
+    setBusy(true)
+
+    try {
+      if (registering) {
+        const registration = await api('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            fullName: form.fullName.trim(),
+            email: form.email.trim(),
+            password: form.password
+          })
+        })
+
+        if (!registration.response.ok) {
+          throw new Error(registration.data?.message || t.genericError)
+        }
+      }
+
+      const login = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: form.email.trim(),
+          password: form.password
+        })
+      })
+
+      if (!login.response.ok) {
+        throw new Error(login.data?.message || t.genericError)
+      }
+
+      setUser(login.data)
+      await loadMyComplaints()
+      navigate('/dashboard')
+    } catch (e) {
+      setError(e.message || t.genericError)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function logout() {
+    try {
+      await api('/api/auth/logout', { method: 'POST' })
+    } catch (e) {
+      console.error('Logout:', e)
+    }
+
+    setUser(null)
+    setMyComplaints([])
+    navigate('/')
+  }
+
+  async function saveComplaint(payload, allowSimilar) {
+    const { response, data } = await api('/api/citizen/complaints', {
+      method: 'POST',
+      body: JSON.stringify({ ...payload, allowSimilar })
+    })
+
+    if (response.status === 409) {
+      setDuplicates(data?.matches || [])
+      setShowDuplicates(true)
+      return
+    }
+
+    if (!response.ok) {
+      throw new Error(data?.message || t.genericError)
+    }
+
+    setComplaint(emptyComplaint)
+    setPendingComplaint(null)
+    setDuplicates([])
+    setShowDuplicates(false)
+    setMessage(t.success)
+    await loadMyComplaints()
+    await loadDashboard()
+  }
+
+  async function submitComplaint(event) {
+    event.preventDefault()
+    setComplaintError('')
+    setMessage('')
+
+    if (!complaint.title.trim() || !complaint.description.trim() ||
+        !complaint.category || !complaint.location.trim()) {
+      setComplaintError('Please complete all complaint fields.')
+      return
+    }
+
+    const payload = {
+      title: complaint.title.trim(),
+      description: complaint.description.trim(),
+      category: complaint.category,
+      location: complaint.location.trim()
+    }
+
+    setPendingComplaint(payload)
+    setBusy(true)
+
+    try {
+      const { response, data } = await api(
+        '/api/citizen/complaints/check-duplicates',
+        {
+          method: 'POST',
+          body: JSON.stringify({ ...payload, allowSimilar: false })
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error(data?.message || t.genericError)
+      }
+
+      if (data?.possibleDuplicatesFound && data.matches?.length) {
+        setDuplicates(data.matches)
+        setShowDuplicates(true)
+      } else {
+        await saveComplaint(payload, false)
+      }
+    } catch (e) {
+      setComplaintError(e.message || t.genericError)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitAnyway() {
+    if (!pendingComplaint) return
+    setBusy(true)
+    setComplaintError('')
+
+    try {
+      await saveComplaint(pendingComplaint, true)
+    } catch (e) {
+      setComplaintError(e.message || t.genericError)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function statusLabel(status) {
+    const map = {
       SUBMITTED: t.submitted,
       UNDER_REVIEW: t.underReview,
       IN_PROGRESS: t.inProgress,
       RESOLVED: t.resolved,
       REJECTED: t.rejected
     }
-
-    return statusLabels[status] || status
+    return map[status] || status
   }
 
-  const getStatusClass = (status) => {
+  function statusClass(status) {
     if (status === 'RESOLVED') return 'resolved'
-    if (status === 'IN_PROGRESS' || status === 'UNDER_REVIEW') {
-      return 'progress'
-    }
+    if (status === 'IN_PROGRESS' || status === 'UNDER_REVIEW') return 'progress'
+    if (status === 'REJECTED') return 'rejected'
     return 'pending'
   }
 
-  return (
-    <div className="app">
-      <nav className="navbar">
-        <div className="logo">
+  function Header() {
+    return (
+      <header className="navbar">
+        <button className="logo" onClick={() => navigate('/')}>
           <span className="logo-icon">C</span>
           CivicFlow
-        </div>
+        </button>
 
-        <div className="nav-links">
-          <a href="#features">{t.features}</a>
-          <a href="#about">{t.about}</a>
-          <a href="#contact">{t.contact}</a>
-        </div>
+        <nav className="nav-links">
+          <button onClick={() => navigate('/')}>{t.home}</button>
+          {page === '/' && <a href="#features">{t.features}</a>}
+        </nav>
 
         <div className="nav-actions">
           <select
-            aria-label="Choose language"
+            aria-label={t.language}
             value={language}
-            onChange={(event) => changeLanguage(event.target.value)}
+            onChange={e => changeLanguage(e.target.value)}
           >
             <option value="en">English</option>
             <option value="mr">मराठी</option>
             <option value="hi">हिन्दी</option>
           </select>
 
-          <button className="login-btn">{t.login}</button>
-          <button className="signup-btn">{t.getStarted}</button>
+          {user ? (
+            <>
+              <span className="user-name">{user.fullName}</span>
+              <button className="login-btn" onClick={logout}>{t.logout}</button>
+            </>
+          ) : (
+            <>
+              <button className="login-btn" onClick={() => navigate('/login')}>
+                {t.login}
+              </button>
+              <button className="signup-btn" onClick={() => navigate('/register')}>
+                {t.getStarted}
+              </button>
+            </>
+          )}
         </div>
-      </nav>
+      </header>
+    )
+  }
 
-      <main className="hero">
-        <div className="hero-content">
-          <span className="tagline">{t.tagline}</span>
+  if (accountLoading) {
+    return <div className="loading-screen">CivicFlow · {t.loading}</div>
+  }
 
-          <h1>
-            {t.heading1}<br />
-            {t.heading2}<br />
-            <span>{t.heading3}</span>
-          </h1>
+  if (page === '/login' || page === '/register') {
+    const registering = page === '/register'
 
-          <p>{t.intro}</p>
+    return (
+      <div className="app">
+        <Header />
 
-          <div className="hero-actions">
-            <button className="primary-btn">{t.report} →</button>
-            <button className="secondary-btn">{t.explore}</button>
+        <main className="auth-page">
+          <div className="auth-decoration">
+            <span className="tagline">{t.tagline}</span>
+            <h1>{t.hero1}<br />{t.hero2}<br /><span>{t.hero3}</span></h1>
+            <p>{t.intro}</p>
+            <div className="auth-benefits">
+              <span>✓ Transparent complaint tracking</span>
+              <span>✓ Smart duplicate detection</span>
+              <span>✓ Department recommendations</span>
+            </div>
           </div>
 
-          <div className="trust-info">
-            <span>{t.tracking}</span>
-            <span>{t.accountability}</span>
+          <div className="auth-card">
+            <button className="back-link" onClick={() => navigate('/')}>
+              ← {t.back}
+            </button>
+
+            <div className="auth-card-heading">
+              <span className="auth-icon">C</span>
+              <p>{t.welcome}</p>
+              <h2>{registering ? t.registerHeading : t.loginHeading}</h2>
+              <span>{registering ? t.registerSub : t.loginSub}</span>
+            </div>
+
+            <form className="auth-form" onSubmit={handleAuth}>
+              {registering && (
+                <>
+                  <label>{t.name}</label>
+                  <input
+                    type="text"
+                    value={form.fullName}
+                    onChange={e => setForm({ ...form, fullName: e.target.value })}
+                    placeholder={t.name}
+                    required
+                  />
+                </>
+              )}
+
+              <label>{t.email}</label>
+              <input
+                type="email"
+                value={form.email}
+                onChange={e => setForm({ ...form, email: e.target.value })}
+                placeholder="example@email.com"
+                required
+              />
+
+              <label>{t.password}</label>
+              <input
+                type="password"
+                minLength={8}
+                maxLength={72}
+                value={form.password}
+                onChange={e => setForm({ ...form, password: e.target.value })}
+                placeholder="••••••••"
+                required
+              />
+
+              {registering && (
+                <>
+                  <label>{t.confirm}</label>
+                  <input
+                    type="password"
+                    value={form.confirmPassword}
+                    onChange={e => setForm({
+                      ...form,
+                      confirmPassword: e.target.value
+                    })}
+                    placeholder="••••••••"
+                    required
+                  />
+                </>
+              )}
+
+              {error && <p className="error-message">{error}</p>}
+
+              <button className="primary-btn auth-submit" disabled={busy}>
+                {busy ? t.loading : registering ? t.registerButton : t.loginButton}
+              </button>
+            </form>
+
+            <div className="auth-switch">
+              {registering ? t.hasAccount : t.noAccount}
+              <button onClick={() => navigate(registering ? '/login' : '/register')}>
+                {registering ? t.login : t.register}
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <footer><strong>CivicFlow</strong><p>{t.footer}</p></footer>
+      </div>
+    )
+  }
+
+  if (page === '/dashboard') {
+    if (!user) {
+      return (
+        <div className="app">
+          <Header />
+          <div className="access-message">
+            <h2>Please log in to continue.</h2>
+            <button className="primary-btn" onClick={() => navigate('/login')}>
+              {t.login}
+            </button>
           </div>
         </div>
+      )
+    }
 
-        <div className="hero-visual">
-          <div className="dashboard-card">
-            <div className="dashboard-header">
-              <div>
-                <small>{t.overview}</small>
-                <h3>{t.dashboard}</h3>
-              </div>
-              <span className="live-badge">● Live</span>
+    return (
+      <div className="app">
+        <Header />
+
+        <main className="citizen-dashboard">
+          <div className="dashboard-welcome">
+            <span className="tagline">{t.dashboardHeading}</span>
+            <h1>Hello, {user.fullName}!</h1>
+            <p>{t.dashboardSub}</p>
+          </div>
+
+          <div className="citizen-layout">
+            <section className="complaint-panel">
+              <h2>{t.newComplaint}</h2>
+
+              <form className="complaint-form" onSubmit={submitComplaint}>
+                <label>{t.title}</label>
+                <input
+                  value={complaint.title}
+                  maxLength={150}
+                  onChange={e => setComplaint({ ...complaint, title: e.target.value })}
+                  required
+                />
+
+                <label>{t.description}</label>
+                <textarea
+                  rows={5}
+                  maxLength={2000}
+                  value={complaint.description}
+                  onChange={e => setComplaint({
+                    ...complaint,
+                    description: e.target.value
+                  })}
+                  required
+                />
+
+                <label>{t.category}</label>
+                <select
+                  value={complaint.category}
+                  onChange={e => setComplaint({
+                    ...complaint,
+                    category: e.target.value
+                  })}
+                  required
+                >
+                  <option value="">{t.choose}</option>
+                  <option value="GARBAGE">{t.garbage}</option>
+                  <option value="WATER">{t.water}</option>
+                  <option value="ROAD">{t.road}</option>
+                  <option value="STREETLIGHT">{t.streetlight}</option>
+                  <option value="DRAINAGE">{t.drainage}</option>
+                  <option value="OTHER">{t.other}</option>
+                </select>
+
+                <label>{t.location}</label>
+                <input
+                  value={complaint.location}
+                  maxLength={255}
+                  onChange={e => setComplaint({
+                    ...complaint,
+                    location: e.target.value
+                  })}
+                  required
+                />
+
+                {complaintError && <p className="error-message">{complaintError}</p>}
+                {message && <p className="success-message">{message}</p>}
+
+                <button className="primary-btn auth-submit" disabled={busy}>
+                  {busy ? t.loading : t.submit}
+                </button>
+              </form>
+            </section>
+
+            <section className="my-complaints-panel">
+              <h2>{t.myComplaints}</h2>
+
+              {myComplaints.length === 0 && <p>{t.noComplaints}</p>}
+
+              {myComplaints.map(item => (
+                <article className="my-complaint" key={item.id}>
+                  <strong>#{item.id} · {item.title}</strong>
+                  <span>{item.category} · {item.location}</span>
+                  <span className={`status ${statusClass(item.status)}`}>
+                    {statusLabel(item.status)}
+                  </span>
+                </article>
+              ))}
+            </section>
+          </div>
+        </main>
+
+        <footer><strong>CivicFlow</strong><p>{t.footer}</p></footer>
+
+        {showDuplicates && (
+          <div className="modal-backdrop">
+            <div className="duplicate-card">
+              <button className="modal-close" onClick={() => setShowDuplicates(false)}>×</button>
+              <span className="warning-icon">!</span>
+              <h2>{t.duplicate}</h2>
+              <p>{t.duplicateInfo}</p>
+
+              {duplicates.map(item => (
+                <article className="duplicate-item" key={item.id}>
+                  <strong>{item.title}</strong>
+                  <span>{item.category} · {item.location}</span>
+                  <span>{t.status}: {statusLabel(item.status)}</span>
+                  <span>{t.similarity}: {item.matchScore}%</span>
+                </article>
+              ))}
+
+              <p className="duplicate-note">
+                Similarity does not prove that your complaint is already resolved.
+              </p>
+
+              {complaintError && <p className="error-message">{complaintError}</p>}
+
+              <button className="primary-btn auth-submit" onClick={submitAnyway} disabled={busy}>
+                {busy ? t.loading : t.submitAnyway}
+              </button>
+              <button className="secondary-btn full-btn" onClick={() => setShowDuplicates(false)}>
+                {t.revise}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="app">
+      <Header />
+
+      <main>
+        <section className="hero">
+          <div className="hero-content">
+            <span className="tagline">{t.tagline}</span>
+            <h1>{t.hero1}<br />{t.hero2}<br /><span>{t.hero3}</span></h1>
+            <p>{t.intro}</p>
+
+            <div className="hero-actions">
+              <button
+                className="primary-btn"
+                onClick={() => navigate(user ? '/dashboard' : '/register')}
+              >
+                {t.report} →
+              </button>
+              <a className="secondary-btn" href="#features">{t.features}</a>
             </div>
 
-            <div className="stats">
-              <div className="stat-box">
-                <small>{t.total}</small>
-                <h2>
-                  {dashboardLoading ? '...' : dashboard?.total ?? 0}
-                </h2>
-              </div>
-
-              <div className="stat-box">
-                <small>{t.resolved}</small>
-                <h2>
-                  {dashboardLoading ? '...' : dashboard?.resolved ?? 0}
-                </h2>
-              </div>
-
-              <div className="stat-box">
-                <small>{t.pending}</small>
-                <h2>
-                  {dashboardLoading ? '...' : dashboard?.pending ?? 0}
-                </h2>
-              </div>
+            <div className="trust-info">
+              <span>✓ Transparent tracking</span>
+              <span>✓ Accountable resolution</span>
             </div>
+          </div>
 
-            <div className="issue-list">
-              <h4>{t.recent}</h4>
+          <div className="hero-visual">
+            <div className="dashboard-card">
+              <div className="dashboard-header">
+                <div>
+                  <small>OVERVIEW</small>
+                  <h3>{t.dashboard}</h3>
+                </div>
+                <span className="live-badge">● Live</span>
+              </div>
 
-              {dashboardLoading && <p>{t.loading}</p>}
+              <div className="stats">
+                <div className="stat-box"><small>{t.total}</small><h2>{dashboard?.total ?? 0}</h2></div>
+                <div className="stat-box"><small>{t.resolved}</small><h2>{dashboard?.resolved ?? 0}</h2></div>
+                <div className="stat-box"><small>{t.pending}</small><h2>{dashboard?.pending ?? 0}</h2></div>
+              </div>
 
-              {dashboardError && <p>{t.error}</p>}
-
-              {!dashboardLoading &&
-                !dashboardError &&
-                dashboard?.recent?.length === 0 && (
-                  <p>{t.empty}</p>
-                )}
-
-              {!dashboardLoading &&
-                !dashboardError &&
-                dashboard?.recent?.map((complaint) => (
-                  <div className="issue" key={complaint.id}>
+              <div className="issue-list">
+                <h4>{t.recent}</h4>
+                {!dashboard?.recent?.length && <p>{t.empty}</p>}
+                {dashboard?.recent?.map(item => (
+                  <div className="issue" key={item.id}>
                     <span className="issue-icon">📋</span>
-
                     <div>
-                      <strong>{complaint.title}</strong>
-                      <small>
-                        {complaint.category} · {complaint.location}
-                      </small>
+                      <strong>{item.title}</strong>
+                      <small>{item.category} · {item.location}</small>
                     </div>
-
-                    <span className={`status ${getStatusClass(complaint.status)}`}>
-                      {getStatusLabel(complaint.status)}
+                    <span className={`status ${statusClass(item.status)}`}>
+                      {statusLabel(item.status)}
                     </span>
                   </div>
                 ))}
+              </div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <section className="features" id="features">
+          <div className="section-heading">
+            <span>{t.why}</span>
+            <h2>{t.featureHeading}</h2>
+          </div>
+
+          <div className="feature-grid">
+            <article className="feature-card"><h3>01. {t.f1}</h3><p>{t.f1d}</p></article>
+            <article className="feature-card"><h3>02. {t.f2}</h3><p>{t.f2d}</p></article>
+            <article className="feature-card"><h3>03. {t.f3}</h3><p>{t.f3d}</p></article>
+          </div>
+        </section>
       </main>
 
-      <section className="features" id="features">
-        <div className="section-heading">
-          <span>{t.why}</span>
-          <h2>{t.sectionTitle}</h2>
-          <p>{t.sectionIntro}</p>
-        </div>
-
-        <div className="feature-grid">
-          <div className="feature-card">
-            <h3>{t.feature1}</h3>
-            <p>{t.feature1Desc}</p>
-          </div>
-
-          <div className="feature-card">
-            <h3>{t.feature2}</h3>
-            <p>{t.feature2Desc}</p>
-          </div>
-
-          <div className="feature-card">
-            <h3>{t.feature3}</h3>
-            <p>{t.feature3Desc}</p>
-          </div>
-        </div>
-      </section>
-
-      <footer id="contact">
-        <strong>CivicFlow</strong>
-        <p>{t.footer}</p>
-        <small>{t.copyright}</small>
-      </footer>
+      <footer><strong>CivicFlow</strong><p>{t.footer}</p></footer>
     </div>
   )
 }
