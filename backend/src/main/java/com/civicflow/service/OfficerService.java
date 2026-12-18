@@ -1,4 +1,3 @@
-
 package com.civicflow.service;
 
 import com.civicflow.entity.User;
@@ -8,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
 
 @Service
 public class OfficerService {
@@ -39,6 +40,10 @@ public class OfficerService {
         officer.setRole(User.Role.OFFICER);
 
         return userRepository.save(officer);
+    }
+
+    public List<User> getAllOfficers() {
+        return userRepository.findAllByRole(User.Role.OFFICER);
     }
 
     public void resetOfficerPassword(Long officerId, String newPassword) {

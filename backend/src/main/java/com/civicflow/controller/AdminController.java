@@ -1,4 +1,3 @@
-
 package com.civicflow.controller;
 
 import com.civicflow.entity.User;
@@ -13,6 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/admin/officers")
 public class AdminController {
@@ -21,6 +23,24 @@ public class AdminController {
 
     public AdminController(OfficerService officerService) {
         this.officerService = officerService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<OfficerResponse>> getAllOfficers() {
+
+        List<OfficerResponse> officers =
+                officerService.getAllOfficers()
+                        .stream()
+                        .map(officer -> new OfficerResponse(
+                                officer.getId(),
+                                officer.getFullName(),
+                                officer.getEmail(),
+                                officer.getRole(),
+                                officer.getCreatedAt()
+                        ))
+                        .toList();
+
+        return ResponseEntity.ok(officers);
     }
 
     @PostMapping
@@ -37,7 +57,8 @@ public class AdminController {
                 officer.getId(),
                 officer.getFullName(),
                 officer.getEmail(),
-                officer.getRole()
+                officer.getRole(),
+                officer.getCreatedAt()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -81,7 +102,8 @@ public class AdminController {
             Long id,
             String fullName,
             String email,
-            User.Role role
+            User.Role role,
+            LocalDateTime createdAt
     ) {}
 
     public record PasswordResetResponse(String message) {}

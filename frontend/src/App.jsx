@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import './App.css'
+import RoleDashboard from './RoleDashboard'
 
 const API = 'http://localhost:8080'
 
@@ -244,14 +245,23 @@ function App() {
     async function restoreSession() {
       try {
         const { response, data } = await api('/api/auth/me')
+
         if (response.ok) {
           setUser(data)
-          const complaints = await api('/api/citizen/complaints')
-          if (complaints.response.ok && Array.isArray(complaints.data)) {
-            setMyComplaints(complaints.data)
+
+          // Only citizens can load the citizen complaints endpoint.
+          if (data.role === 'CITIZEN') {
+            const complaints = await api('/api/citizen/complaints')
+
+            if (complaints.response.ok && Array.isArray(complaints.data)) {
+              setMyComplaints(complaints.data)
+            }
           }
-          if (window.location.pathname === '/login' ||
-              window.location.pathname === '/register') {
+
+          if (
+            window.location.pathname === '/login' ||
+            window.location.pathname === '/register'
+          ) {
             window.history.replaceState({}, '', '/dashboard')
             setPage('/dashboard')
           }
@@ -318,7 +328,12 @@ function App() {
       }
 
       setUser(login.data)
-      await loadMyComplaints()
+
+      // Load citizen complaints only for citizen accounts.
+      if (login.data.role === 'CITIZEN') {
+        await loadMyComplaints()
+      }
+
       navigate('/dashboard')
     } catch (e) {
       setError(e.message || t.genericError)
@@ -369,8 +384,12 @@ function App() {
     setComplaintError('')
     setMessage('')
 
-    if (!complaint.title.trim() || !complaint.description.trim() ||
-        !complaint.category || !complaint.location.trim()) {
+    if (
+      !complaint.title.trim() ||
+      !complaint.description.trim() ||
+      !complaint.category ||
+      !complaint.location.trim()
+    ) {
       setComplaintError('Please complete all complaint fields.')
       return
     }
@@ -413,6 +432,7 @@ function App() {
 
   async function submitAnyway() {
     if (!pendingComplaint) return
+
     setBusy(true)
     setComplaintError('')
 
@@ -433,6 +453,7 @@ function App() {
       RESOLVED: t.resolved,
       REJECTED: t.rejected
     }
+
     return map[status] || status
   }
 
@@ -470,7 +491,9 @@ function App() {
           {user ? (
             <>
               <span className="user-name">{user.fullName}</span>
-              <button className="login-btn" onClick={logout}>{t.logout}</button>
+              <button className="login-btn" onClick={logout}>
+                {t.logout}
+              </button>
             </>
           ) : (
             <>
@@ -501,8 +524,13 @@ function App() {
         <main className="auth-page">
           <div className="auth-decoration">
             <span className="tagline">{t.tagline}</span>
-            <h1>{t.hero1}<br />{t.hero2}<br /><span>{t.hero3}</span></h1>
+            <h1>
+              {t.hero1}<br />
+              {t.hero2}<br />
+              <span>{t.hero3}</span>
+            </h1>
             <p>{t.intro}</p>
+
             <div className="auth-benefits">
               <span>✓ Transparent complaint tracking</span>
               <span>✓ Smart duplicate detection</span>
@@ -529,7 +557,9 @@ function App() {
                   <input
                     type="text"
                     value={form.fullName}
-                    onChange={e => setForm({ ...form, fullName: e.target.value })}
+                    onChange={e =>
+                      setForm({ ...form, fullName: e.target.value })
+                    }
                     placeholder={t.name}
                     required
                   />
@@ -551,7 +581,9 @@ function App() {
                 minLength={8}
                 maxLength={72}
                 value={form.password}
-                onChange={e => setForm({ ...form, password: e.target.value })}
+                onChange={e =>
+                  setForm({ ...form, password: e.target.value })
+                }
                 placeholder="••••••••"
                 required
               />
@@ -562,10 +594,12 @@ function App() {
                   <input
                     type="password"
                     value={form.confirmPassword}
-                    onChange={e => setForm({
-                      ...form,
-                      confirmPassword: e.target.value
-                    })}
+                    onChange={e =>
+                      setForm({
+                        ...form,
+                        confirmPassword: e.target.value
+                      })
+                    }
                     placeholder="••••••••"
                     required
                   />
@@ -575,20 +609,29 @@ function App() {
               {error && <p className="error-message">{error}</p>}
 
               <button className="primary-btn auth-submit" disabled={busy}>
-                {busy ? t.loading : registering ? t.registerButton : t.loginButton}
+                {busy
+                  ? t.loading
+                  : registering
+                    ? t.registerButton
+                    : t.loginButton}
               </button>
             </form>
 
             <div className="auth-switch">
               {registering ? t.hasAccount : t.noAccount}
-              <button onClick={() => navigate(registering ? '/login' : '/register')}>
+              <button
+                onClick={() => navigate(registering ? '/login' : '/register')}
+              >
                 {registering ? t.login : t.register}
               </button>
             </div>
           </div>
         </main>
 
-        <footer><strong>CivicFlow</strong><p>{t.footer}</p></footer>
+        <footer>
+          <strong>CivicFlow</strong>
+          <p>{t.footer}</p>
+        </footer>
       </div>
     )
   }
@@ -600,11 +643,24 @@ function App() {
           <Header />
           <div className="access-message">
             <h2>Please log in to continue.</h2>
-            <button className="primary-btn" onClick={() => navigate('/login')}>
+            <button
+              className="primary-btn"
+              onClick={() => navigate('/login')}
+            >
               {t.login}
             </button>
           </div>
         </div>
+      )
+    }
+
+    // Admin and officer accounts use their own role-based dashboard.
+    if (user.role === 'ADMIN' || user.role === 'OFFICER') {
+      return (
+        <RoleDashboard
+          user={user}
+          onLogout={logout}
+        />
       )
     }
 
@@ -628,7 +684,9 @@ function App() {
                 <input
                   value={complaint.title}
                   maxLength={150}
-                  onChange={e => setComplaint({ ...complaint, title: e.target.value })}
+                  onChange={e =>
+                    setComplaint({ ...complaint, title: e.target.value })
+                  }
                   required
                 />
 
@@ -637,20 +695,24 @@ function App() {
                   rows={5}
                   maxLength={2000}
                   value={complaint.description}
-                  onChange={e => setComplaint({
-                    ...complaint,
-                    description: e.target.value
-                  })}
+                  onChange={e =>
+                    setComplaint({
+                      ...complaint,
+                      description: e.target.value
+                    })
+                  }
                   required
                 />
 
                 <label>{t.category}</label>
                 <select
                   value={complaint.category}
-                  onChange={e => setComplaint({
-                    ...complaint,
-                    category: e.target.value
-                  })}
+                  onChange={e =>
+                    setComplaint({
+                      ...complaint,
+                      category: e.target.value
+                    })
+                  }
                   required
                 >
                   <option value="">{t.choose}</option>
@@ -666,17 +728,27 @@ function App() {
                 <input
                   value={complaint.location}
                   maxLength={255}
-                  onChange={e => setComplaint({
-                    ...complaint,
-                    location: e.target.value
-                  })}
+                  onChange={e =>
+                    setComplaint({
+                      ...complaint,
+                      location: e.target.value
+                    })
+                  }
                   required
                 />
 
-                {complaintError && <p className="error-message">{complaintError}</p>}
-                {message && <p className="success-message">{message}</p>}
+                {complaintError && (
+                  <p className="error-message">{complaintError}</p>
+                )}
 
-                <button className="primary-btn auth-submit" disabled={busy}>
+                {message && (
+                  <p className="success-message">{message}</p>
+                )}
+
+                <button
+                  className="primary-btn auth-submit"
+                  disabled={busy}
+                >
                   {busy ? t.loading : t.submit}
                 </button>
               </form>
@@ -700,12 +772,21 @@ function App() {
           </div>
         </main>
 
-        <footer><strong>CivicFlow</strong><p>{t.footer}</p></footer>
+        <footer>
+          <strong>CivicFlow</strong>
+          <p>{t.footer}</p>
+        </footer>
 
         {showDuplicates && (
           <div className="modal-backdrop">
             <div className="duplicate-card">
-              <button className="modal-close" onClick={() => setShowDuplicates(false)}>×</button>
+              <button
+                className="modal-close"
+                onClick={() => setShowDuplicates(false)}
+              >
+                ×
+              </button>
+
               <span className="warning-icon">!</span>
               <h2>{t.duplicate}</h2>
               <p>{t.duplicateInfo}</p>
@@ -723,12 +804,22 @@ function App() {
                 Similarity does not prove that your complaint is already resolved.
               </p>
 
-              {complaintError && <p className="error-message">{complaintError}</p>}
+              {complaintError && (
+                <p className="error-message">{complaintError}</p>
+              )}
 
-              <button className="primary-btn auth-submit" onClick={submitAnyway} disabled={busy}>
+              <button
+                className="primary-btn auth-submit"
+                onClick={submitAnyway}
+                disabled={busy}
+              >
                 {busy ? t.loading : t.submitAnyway}
               </button>
-              <button className="secondary-btn full-btn" onClick={() => setShowDuplicates(false)}>
+
+              <button
+                className="secondary-btn full-btn"
+                onClick={() => setShowDuplicates(false)}
+              >
                 {t.revise}
               </button>
             </div>
@@ -746,7 +837,13 @@ function App() {
         <section className="hero">
           <div className="hero-content">
             <span className="tagline">{t.tagline}</span>
-            <h1>{t.hero1}<br />{t.hero2}<br /><span>{t.hero3}</span></h1>
+
+            <h1>
+              {t.hero1}<br />
+              {t.hero2}<br />
+              <span>{t.hero3}</span>
+            </h1>
+
             <p>{t.intro}</p>
 
             <div className="hero-actions">
@@ -756,7 +853,10 @@ function App() {
               >
                 {t.report} →
               </button>
-              <a className="secondary-btn" href="#features">{t.features}</a>
+
+              <a className="secondary-btn" href="#features">
+                {t.features}
+              </a>
             </div>
 
             <div className="trust-info">
@@ -776,21 +876,36 @@ function App() {
               </div>
 
               <div className="stats">
-                <div className="stat-box"><small>{t.total}</small><h2>{dashboard?.total ?? 0}</h2></div>
-                <div className="stat-box"><small>{t.resolved}</small><h2>{dashboard?.resolved ?? 0}</h2></div>
-                <div className="stat-box"><small>{t.pending}</small><h2>{dashboard?.pending ?? 0}</h2></div>
+                <div className="stat-box">
+                  <small>{t.total}</small>
+                  <h2>{dashboard?.total ?? 0}</h2>
+                </div>
+
+                <div className="stat-box">
+                  <small>{t.resolved}</small>
+                  <h2>{dashboard?.resolved ?? 0}</h2>
+                </div>
+
+                <div className="stat-box">
+                  <small>{t.pending}</small>
+                  <h2>{dashboard?.pending ?? 0}</h2>
+                </div>
               </div>
 
               <div className="issue-list">
                 <h4>{t.recent}</h4>
+
                 {!dashboard?.recent?.length && <p>{t.empty}</p>}
+
                 {dashboard?.recent?.map(item => (
                   <div className="issue" key={item.id}>
                     <span className="issue-icon">📋</span>
+
                     <div>
                       <strong>{item.title}</strong>
                       <small>{item.category} · {item.location}</small>
                     </div>
+
                     <span className={`status ${statusClass(item.status)}`}>
                       {statusLabel(item.status)}
                     </span>
@@ -808,14 +923,28 @@ function App() {
           </div>
 
           <div className="feature-grid">
-            <article className="feature-card"><h3>01. {t.f1}</h3><p>{t.f1d}</p></article>
-            <article className="feature-card"><h3>02. {t.f2}</h3><p>{t.f2d}</p></article>
-            <article className="feature-card"><h3>03. {t.f3}</h3><p>{t.f3d}</p></article>
+            <article className="feature-card">
+              <h3>01. {t.f1}</h3>
+              <p>{t.f1d}</p>
+            </article>
+
+            <article className="feature-card">
+              <h3>02. {t.f2}</h3>
+              <p>{t.f2d}</p>
+            </article>
+
+            <article className="feature-card">
+              <h3>03. {t.f3}</h3>
+              <p>{t.f3d}</p>
+            </article>
           </div>
         </section>
       </main>
 
-      <footer><strong>CivicFlow</strong><p>{t.footer}</p></footer>
+      <footer>
+        <strong>CivicFlow</strong>
+        <p>{t.footer}</p>
+      </footer>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 package com.civicflow.controller;
 
 import com.civicflow.entity.Complaint;
+import com.civicflow.repository.ComplaintRepository;
 import com.civicflow.service.ComplaintAssignmentService;
 
 import jakarta.validation.Valid;
@@ -9,24 +10,40 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/complaints")
 public class AdminComplaintController {
 
     private final ComplaintAssignmentService assignmentService;
+    private final ComplaintRepository complaintRepository;
 
     public AdminComplaintController(
-            ComplaintAssignmentService assignmentService) {
+            ComplaintAssignmentService assignmentService,
+            ComplaintRepository complaintRepository) {
         this.assignmentService = assignmentService;
+        this.complaintRepository = complaintRepository;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AdminComplaintResponse>> getAllComplaints() {
+
+        List<AdminComplaintResponse> complaints =
+                complaintRepository.findAllByOrderByCreatedAtDesc()
+                        .stream()
+                        .map(AdminComplaintController::toResponse)
+                        .toList();
+
+        return ResponseEntity.ok(complaints);
     }
 
     @PutMapping("/{id}/assign")
     public ResponseEntity<AssignmentResponse> assignComplaint(
             @PathVariable Long id,
             @Valid @RequestBody AssignmentRequest request,
-            Principal principal) {
+            java.security.Principal principal) {
 
         Complaint complaint = assignmentService.assignComplaint(
                 id,
@@ -46,6 +63,42 @@ public class AdminComplaintController {
         return ResponseEntity.ok(response);
     }
 
+    private static AdminComplaintResponse toResponse(
+            Complaint complaint) {
+
+        return new AdminComplaintResponse(
+                complaint.getId(),
+                complaint.getTitle(),
+                complaint.getDescription(),
+                complaint.getCategory(),
+                complaint.getLocation(),
+                complaint.getPhotoUrl(),
+                complaint.getStatus(),
+                complaint.getCreatedAt(),
+
+                complaint.getCitizen() != null
+                        ? complaint.getCitizen().getId() : null,
+
+                complaint.getCitizen() != null
+                        ? complaint.getCitizen().getFullName() : null,
+
+                complaint.getCitizen() != null
+                        ? complaint.getCitizen().getEmail() : null,
+
+                complaint.getDepartment() != null
+                        ? complaint.getDepartment().getId() : null,
+
+                complaint.getDepartment() != null
+                        ? complaint.getDepartment().getName() : null,
+
+                complaint.getAssignedOfficer() != null
+                        ? complaint.getAssignedOfficer().getId() : null,
+
+                complaint.getAssignedOfficer() != null
+                        ? complaint.getAssignedOfficer().getFullName() : null
+        );
+    }
+
     public record AssignmentRequest(
             @NotNull Long departmentId,
             @NotNull Long officerId
@@ -53,6 +106,24 @@ public class AdminComplaintController {
 
     public record AssignmentResponse(
             Long complaintId,
+            Long departmentId,
+            String departmentName,
+            Long officerId,
+            String officerName
+    ) {}
+
+    public record AdminComplaintResponse(
+            Long id,
+            String title,
+            String description,
+            String category,
+            String location,
+            String photoUrl,
+            Complaint.Status status,
+            LocalDateTime createdAt,
+            Long citizenId,
+            String citizenName,
+            String citizenEmail,
             Long departmentId,
             String departmentName,
             Long officerId,
