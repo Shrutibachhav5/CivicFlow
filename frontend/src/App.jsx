@@ -35,8 +35,10 @@ const words = {
     newComplaint: 'Submit a Complaint', title: 'Complaint Title',
     description: 'Description', category: 'Category', location: 'Location',
     choose: 'Choose a category', garbage: 'Garbage / Waste',
-    water: 'Water Supply', road: 'Road Damage',
-    streetlight: 'Streetlight', drainage: 'Drainage', other: 'Other',
+    water: 'Water Supply', waterPollution: 'Water Pollution',
+    road: 'Road Damage', streetlight: 'Streetlight',
+    streetlightNotWorking: 'Streetlight Not Working',
+    drainage: 'Drainage', other: 'Other',
     submit: 'Check & Submit Complaint', myComplaints: 'My Complaints',
     noComplaints: 'You have not submitted any complaints yet.',
     logout: 'Logout', status: 'Status', submitted: 'Submitted',
@@ -50,9 +52,12 @@ const words = {
     genericError: 'Something went wrong. Please try again.',
     loading: 'Loading...', loadingDashboard: 'Loading dashboard...',
     dashboardError: 'Could not load dashboard data.',
-    empty: 'No complaints yet.', footer: 'Building better communities through accountable civic services.',
-    language: 'Language'
+    empty: 'No complaints yet.',
+    footer: 'Building better communities through accountable civic services.',
+    language: 'Language',
+    resolvedStatus: 'Resolved'
   },
+
   mr: {
     home: 'मुख्यपृष्ठ', features: 'वैशिष्ट्ये', login: 'लॉग इन',
     register: 'नोंदणी', getStarted: 'सुरू करा',
@@ -81,7 +86,9 @@ const words = {
     description: 'समस्येचे वर्णन', category: 'तक्रारीचा प्रकार',
     location: 'ठिकाण', choose: 'प्रकार निवडा',
     garbage: 'कचरा / स्वच्छता', water: 'पाणीपुरवठा',
+    waterPollution: 'जलप्रदूषण',
     road: 'रस्त्यांची दुरवस्था', streetlight: 'पथदिवे',
+    streetlightNotWorking: 'पथदिवा बंद आहे',
     drainage: 'गटार व्यवस्था', other: 'इतर',
     submit: 'तपासा आणि तक्रार नोंदवा', myComplaints: 'माझ्या तक्रारी',
     noComplaints: 'अद्याप तक्रारी नोंदवलेल्या नाहीत.',
@@ -98,8 +105,10 @@ const words = {
     dashboardError: 'डॅशबोर्ड माहिती उपलब्ध नाही.',
     empty: 'अद्याप तक्रारी नाहीत.',
     footer: 'जबाबदार नागरी सेवांमधून सक्षम समुदाय घडवूया.',
-    language: 'भाषा'
+    language: 'भाषा',
+    resolvedStatus: 'निराकरण झाले'
   },
+
   hi: {
     home: 'होम', features: 'विशेषताएँ', login: 'लॉग इन',
     register: 'रजिस्टर', getStarted: 'शुरू करें',
@@ -128,7 +137,9 @@ const words = {
     description: 'समस्या का विवरण', category: 'श्रेणी',
     location: 'स्थान', choose: 'श्रेणी चुनें',
     garbage: 'कचरा / सफाई', water: 'जल आपूर्ति',
+    waterPollution: 'जल प्रदूषण',
     road: 'सड़क की समस्या', streetlight: 'स्ट्रीटलाइट',
+    streetlightNotWorking: 'स्ट्रीट लाइट काम नहीं कर रही है',
     drainage: 'जल निकासी', other: 'अन्य',
     submit: 'जाँचें और शिकायत दर्ज करें', myComplaints: 'मेरी शिकायतें',
     noComplaints: 'अभी तक कोई शिकायत दर्ज नहीं हुई।',
@@ -145,7 +156,8 @@ const words = {
     dashboardError: 'डैशबोर्ड डेटा उपलब्ध नहीं है।',
     empty: 'अभी कोई शिकायत नहीं है।',
     footer: 'जवाबदेह नागरिक सेवाओं से बेहतर समुदाय बनाएँ।',
-    language: 'भाषा'
+    language: 'भाषा',
+    resolvedStatus: 'हल हो गया'
   }
 }
 
@@ -249,7 +261,6 @@ function App() {
         if (response.ok) {
           setUser(data)
 
-          // Only citizens can load the citizen complaints endpoint.
           if (data.role === 'CITIZEN') {
             const complaints = await api('/api/citizen/complaints')
 
@@ -329,7 +340,6 @@ function App() {
 
       setUser(login.data)
 
-      // Load citizen complaints only for citizen accounts.
       if (login.data.role === 'CITIZEN') {
         await loadMyComplaints()
       }
@@ -455,6 +465,29 @@ function App() {
     }
 
     return map[status] || status
+  }
+
+  function categoryLabel(category) {
+    const key = String(category || '')
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_')
+
+    const map = {
+      GARBAGE: t.garbage,
+      WASTE: t.garbage,
+      WATER: t.water,
+      WATER_SUPPLY: t.water,
+      WATER_POLLUTION: t.waterPollution,
+      ROAD: t.road,
+      ROAD_DAMAGE: t.road,
+      STREETLIGHT: t.streetlight,
+      STREET_LIGHT: t.streetlight,
+      STREETLIGHT_NOT_WORKING: t.streetlightNotWorking,
+      DRAINAGE: t.drainage,
+      OTHER: t.other
+    }
+
+    return map[key] || category
   }
 
   function statusClass(status) {
@@ -654,12 +687,13 @@ function App() {
       )
     }
 
-    // Admin and officer accounts use their own role-based dashboard.
     if (user.role === 'ADMIN' || user.role === 'OFFICER') {
       return (
         <RoleDashboard
           user={user}
           onLogout={logout}
+          language={language}
+          onLanguageChange={changeLanguage}
         />
       )
     }
@@ -762,7 +796,7 @@ function App() {
               {myComplaints.map(item => (
                 <article className="my-complaint" key={item.id}>
                   <strong>#{item.id} · {item.title}</strong>
-                  <span>{item.category} · {item.location}</span>
+                  <span>{categoryLabel(item.category)} · {item.location}</span>
                   <span className={`status ${statusClass(item.status)}`}>
                     {statusLabel(item.status)}
                   </span>
@@ -794,7 +828,7 @@ function App() {
               {duplicates.map(item => (
                 <article className="duplicate-item" key={item.id}>
                   <strong>{item.title}</strong>
-                  <span>{item.category} · {item.location}</span>
+                  <span>{categoryLabel(item.category)} · {item.location}</span>
                   <span>{t.status}: {statusLabel(item.status)}</span>
                   <span>{t.similarity}: {item.matchScore}%</span>
                 </article>
@@ -903,7 +937,7 @@ function App() {
 
                     <div>
                       <strong>{item.title}</strong>
-                      <small>{item.category} · {item.location}</small>
+                      <small>{categoryLabel(item.category)} · {item.location}</small>
                     </div>
 
                     <span className={`status ${statusClass(item.status)}`}>

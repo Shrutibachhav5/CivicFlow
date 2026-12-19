@@ -11,6 +11,257 @@ const STATUSES = [
   'REJECTED'
 ]
 
+const translations = {
+  en: {
+    admin: 'ADMIN',
+    officer: 'OFFICER',
+    logout: 'Logout',
+    language: 'Language',
+    adminCenter: 'ADMINISTRATION CENTER',
+    officerWorkspace: 'OFFICER WORKSPACE',
+    adminDashboard: 'Admin Dashboard',
+    officerDashboard: 'Officer Dashboard',
+    adminDescription: 'Monitor complaints, manage officers and coordinate civic services.',
+    officerDescription: 'Review your assigned complaints and keep citizens informed.',
+    refresh: 'Refresh Data',
+    loading: 'Loading dashboard...',
+    total: 'Total Complaints',
+    pending: 'Pending / Active',
+    resolved: 'Resolved',
+    unassigned: 'Unassigned',
+    officers: 'Officers',
+    officerManagement: 'Officer Management',
+    createOfficerDescription: 'Create officer accounts for complaint handling.',
+    officerName: 'Officer full name',
+    officerEmail: 'Officer email',
+    temporaryPassword: 'Temporary password (8-72 characters)',
+    creating: 'Creating...',
+    createOfficer: 'Create Officer',
+    registeredOfficers: 'Registered Officers',
+    noOfficers: 'No officers found.',
+    allComplaints: 'All Complaints',
+    assignedComplaints: 'Assigned Complaints',
+    allComplaintsDescription: 'Review every complaint and assign it to the right team.',
+    assignedComplaintsDescription: 'Update the progress of complaints assigned to you.',
+    records: 'records',
+    noComplaints: 'No complaints available.',
+    category: 'Category',
+    location: 'Location',
+    citizen: 'Citizen',
+    email: 'Email',
+    department: 'Department',
+    officerLabel: 'Officer',
+    notAssigned: 'Not assigned',
+    selectDepartment: 'Select department',
+    selectOfficer: 'Select officer',
+    assigning: 'Assigning...',
+    assignComplaint: 'Assign Complaint',
+    updateStatus: 'Update status',
+    saving: 'Saving...',
+    submitted: 'Submitted',
+    underReview: 'Under Review',
+    inProgress: 'In Progress',
+    rejected: 'Rejected',
+    complaintAssigned: 'Complaint assigned successfully.',
+    statusUpdated: 'Complaint status updated.',
+    officerCreated: 'Officer account created successfully.',
+    selectBoth: 'Please select both a department and an officer.',
+    loadError: 'Could not load dashboard data.',
+    requestError: 'Request failed',
+    footer: 'Building better communities through accountable civic services.',
+    categories: {
+      GARBAGE: 'Garbage',
+      WASTE: 'Waste',
+      WATER: 'Water',
+      WATER_SUPPLY: 'Water Supply',
+      WATER_POLLUTION: 'Water Pollution',
+      ROAD: 'Road',
+      ROADS: 'Roads',
+      ROAD_DAMAGE: 'Road Damage',
+      STREETLIGHT: 'Streetlight',
+      STREET_LIGHT: 'Streetlight',
+      STREETLIGHT_NOT_WORKING: 'Streetlight Not Working',
+      ELECTRICITY: 'Electricity',
+      DRAINAGE: 'Drainage',
+      PUBLIC_HEALTH: 'Public Health',
+      OTHER: 'Other'
+    },
+    departments: {
+      Sanitation: 'Sanitation',
+      Roads: 'Roads',
+      'Water Supply': 'Water Supply',
+      Electricity: 'Electricity',
+      'Public Health': 'Public Health'
+    }
+  },
+
+  mr: {
+    admin: 'प्रशासक',
+    officer: 'अधिकारी',
+    logout: 'बाहेर पडा',
+    language: 'भाषा',
+    adminCenter: 'प्रशासन केंद्र',
+    officerWorkspace: 'अधिकारी कार्यक्षेत्र',
+    adminDashboard: 'प्रशासक डॅशबोर्ड',
+    officerDashboard: 'अधिकारी डॅशबोर्ड',
+    adminDescription: 'तक्रारींवर लक्ष ठेवा, अधिकारी व्यवस्थापित करा आणि नागरी सेवांमध्ये समन्वय साधा.',
+    officerDescription: 'तुम्हाला दिलेल्या तक्रारी तपासा आणि नागरिकांना माहिती द्या.',
+    refresh: 'माहिती रिफ्रेश करा',
+    loading: 'डॅशबोर्ड लोड होत आहे...',
+    total: 'एकूण तक्रारी',
+    pending: 'प्रलंबित / सुरू',
+    resolved: 'निराकरण झालेल्या',
+    unassigned: 'नियुक्त न केलेल्या',
+    officers: 'अधिकारी',
+    officerManagement: 'अधिकारी व्यवस्थापन',
+    createOfficerDescription: 'तक्रारी हाताळण्यासाठी अधिकारी खाती तयार करा.',
+    officerName: 'अधिकाऱ्याचे पूर्ण नाव',
+    officerEmail: 'अधिकाऱ्याचा ईमेल',
+    temporaryPassword: 'तात्पुरता पासवर्ड (8-72 अक्षरे)',
+    creating: 'तयार होत आहे...',
+    createOfficer: 'अधिकारी तयार करा',
+    registeredOfficers: 'नोंदणीकृत अधिकारी',
+    noOfficers: 'कोणतेही अधिकारी आढळले नाहीत.',
+    allComplaints: 'सर्व तक्रारी',
+    assignedComplaints: 'नियुक्त केलेल्या तक्रारी',
+    allComplaintsDescription: 'सर्व तक्रारी तपासा आणि योग्य विभागाला नियुक्त करा.',
+    assignedComplaintsDescription: 'तुम्हाला दिलेल्या तक्रारींची प्रगती अद्ययावत करा.',
+    records: 'नोंदी',
+    noComplaints: 'कोणत्याही तक्रारी उपलब्ध नाहीत.',
+    category: 'प्रकार',
+    location: 'ठिकाण',
+    citizen: 'नागरिक',
+    email: 'ईमेल',
+    department: 'विभाग',
+    officerLabel: 'अधिकारी',
+    notAssigned: 'नियुक्त केलेले नाही',
+    selectDepartment: 'विभाग निवडा',
+    selectOfficer: 'अधिकारी निवडा',
+    assigning: 'नियुक्त करत आहे...',
+    assignComplaint: 'तक्रार नियुक्त करा',
+    updateStatus: 'स्थिती अद्ययावत करा',
+    saving: 'जतन होत आहे...',
+    submitted: 'सादर केलेली',
+    underReview: 'पुनरावलोकन सुरू',
+    inProgress: 'काम सुरू',
+    rejected: 'नाकारलेली',
+    complaintAssigned: 'तक्रार यशस्वीरित्या नियुक्त केली.',
+    statusUpdated: 'तक्रारीची स्थिती अद्ययावत केली.',
+    officerCreated: 'अधिकाऱ्याचे खाते यशस्वीरित्या तयार केले.',
+    selectBoth: 'कृपया विभाग आणि अधिकारी दोन्ही निवडा.',
+    loadError: 'डॅशबोर्डची माहिती लोड करता आली नाही.',
+    requestError: 'विनंती अयशस्वी',
+    footer: 'जबाबदार नागरी सेवांद्वारे उत्तम समुदाय निर्माण करूया.',
+    categories: {
+      GARBAGE: 'कचरा',
+      WASTE: 'कचरा',
+      WATER: 'पाणी',
+      WATER_SUPPLY: 'पाणीपुरवठा',
+      WATER_POLLUTION: 'जलप्रदूषण',
+      ROAD: 'रस्ता',
+      ROADS: 'रस्ते',
+      ROAD_DAMAGE: 'रस्त्याचे नुकसान',
+      STREETLIGHT: 'पथदिवा',
+      STREET_LIGHT: 'पथदिवा',
+      STREETLIGHT_NOT_WORKING: 'पथदिवा बंद आहे',
+      ELECTRICITY: 'वीज',
+      DRAINAGE: 'गटार',
+      PUBLIC_HEALTH: 'सार्वजनिक आरोग्य',
+      OTHER: 'इतर'
+    },
+    departments: {
+      Sanitation: 'स्वच्छता',
+      Roads: 'रस्ते',
+      'Water Supply': 'पाणीपुरवठा',
+      Electricity: 'वीज',
+      'Public Health': 'सार्वजनिक आरोग्य'
+    }
+  },
+
+  hi: {
+    admin: 'प्रशासक',
+    officer: 'अधिकारी',
+    logout: 'लॉग आउट',
+    language: 'भाषा',
+    adminCenter: 'प्रशासन केंद्र',
+    officerWorkspace: 'अधिकारी कार्यक्षेत्र',
+    adminDashboard: 'प्रशासक डैशबोर्ड',
+    officerDashboard: 'अधिकारी डैशबोर्ड',
+    adminDescription: 'शिकायतों की निगरानी करें, अधिकारियों का प्रबंधन करें और नागरिक सेवाओं में समन्वय करें।',
+    officerDescription: 'आपको सौंपी गई शिकायतों की समीक्षा करें और नागरिकों को जानकारी दें।',
+    refresh: 'जानकारी रीफ्रेश करें',
+    loading: 'डैशबोर्ड लोड हो रहा है...',
+    total: 'कुल शिकायतें',
+    pending: 'लंबित / सक्रिय',
+    resolved: 'हल की गई शिकायतें',
+    unassigned: 'नहीं सौंपी गई',
+    officers: 'अधिकारी',
+    officerManagement: 'अधिकारी प्रबंधन',
+    createOfficerDescription: 'शिकायतों को संभालने के लिए अधिकारी खाते बनाएँ।',
+    officerName: 'अधिकारी का पूरा नाम',
+    officerEmail: 'अधिकारी का ईमेल',
+    temporaryPassword: 'अस्थायी पासवर्ड (8-72 अक्षर)',
+    creating: 'बनाया जा रहा है...',
+    createOfficer: 'अधिकारी बनाएँ',
+    registeredOfficers: 'पंजीकृत अधिकारी',
+    noOfficers: 'कोई अधिकारी नहीं मिला।',
+    allComplaints: 'सभी शिकायतें',
+    assignedComplaints: 'सौंपी गई शिकायतें',
+    allComplaintsDescription: 'सभी शिकायतों की समीक्षा करें और सही विभाग को सौंपें।',
+    assignedComplaintsDescription: 'आपको सौंपी गई शिकायतों की प्रगति अपडेट करें।',
+    records: 'रिकॉर्ड',
+    noComplaints: 'कोई शिकायत उपलब्ध नहीं है।',
+    category: 'श्रेणी',
+    location: 'स्थान',
+    citizen: 'नागरिक',
+    email: 'ईमेल',
+    department: 'विभाग',
+    officerLabel: 'अधिकारी',
+    notAssigned: 'नहीं सौंपा गया',
+    selectDepartment: 'विभाग चुनें',
+    selectOfficer: 'अधिकारी चुनें',
+    assigning: 'सौंपा जा रहा है...',
+    assignComplaint: 'शिकायत सौंपें',
+    updateStatus: 'स्थिति अपडेट करें',
+    saving: 'सहेजा जा रहा है...',
+    submitted: 'जमा की गई',
+    underReview: 'समीक्षा जारी',
+    inProgress: 'काम जारी',
+    rejected: 'अस्वीकृत',
+    complaintAssigned: 'शिकायत सफलतापूर्वक सौंप दी गई।',
+    statusUpdated: 'शिकायत की स्थिति अपडेट कर दी गई।',
+    officerCreated: 'अधिकारी का खाता सफलतापूर्वक बनाया गया।',
+    selectBoth: 'कृपया विभाग और अधिकारी दोनों चुनें।',
+    loadError: 'डैशबोर्ड की जानकारी लोड नहीं हो सकी।',
+    requestError: 'अनुरोध विफल',
+    footer: 'जवाबदेह नागरिक सेवाओं के माध्यम से बेहतर समुदाय बनाएँ।',
+    categories: {
+      GARBAGE: 'कचरा',
+      WASTE: 'कचरा',
+      WATER: 'पानी',
+      WATER_SUPPLY: 'जल आपूर्ति',
+      WATER_POLLUTION: 'जल प्रदूषण',
+      ROAD: 'सड़क',
+      ROADS: 'सड़कें',
+      ROAD_DAMAGE: 'सड़क की क्षति',
+      STREETLIGHT: 'स्ट्रीट लाइट',
+      STREET_LIGHT: 'स्ट्रीट लाइट',
+      STREETLIGHT_NOT_WORKING: 'स्ट्रीट लाइट काम नहीं कर रही',
+      ELECTRICITY: 'बिजली',
+      DRAINAGE: 'नाली',
+      PUBLIC_HEALTH: 'सार्वजनिक स्वास्थ्य',
+      OTHER: 'अन्य'
+    },
+    departments: {
+      Sanitation: 'स्वच्छता',
+      Roads: 'सड़कें',
+      'Water Supply': 'जल आपूर्ति',
+      Electricity: 'बिजली',
+      'Public Health': 'सार्वजनिक स्वास्थ्य'
+    }
+  }
+}
+
 async function request(path, options = {}) {
   const response = await fetch(`${API}${path}`, {
     ...options,
@@ -45,8 +296,31 @@ function statusClass(status) {
   return 'pending'
 }
 
-function RoleDashboard({ user, onLogout }) {
+function statusLabel(status, t) {
+  const labels = {
+    SUBMITTED: t.submitted,
+    UNDER_REVIEW: t.underReview,
+    IN_PROGRESS: t.inProgress,
+    RESOLVED: t.resolved,
+    REJECTED: t.rejected
+  }
+
+  return labels[status] || status?.replaceAll('_', ' ') || '-'
+}
+
+function translatedValue(value, dictionary) {
+  if (!value) return '-'
+  return dictionary[value] || value.replaceAll('_', ' ')
+}
+
+function RoleDashboard({
+  user,
+  onLogout,
+  language = 'en',
+  onLanguageChange = () => {}
+}) {
   const isAdmin = user.role === 'ADMIN'
+  const t = translations[language] || translations.en
 
   const [complaints, setComplaints] = useState([])
   const [officers, setOfficers] = useState([])
@@ -84,7 +358,7 @@ function RoleDashboard({ user, onLogout }) {
         setComplaints(Array.isArray(complaintData) ? complaintData : [])
       }
     } catch (e) {
-      setError(e.message || 'Could not load dashboard data.')
+      setError(e.message || t.loadError)
     } finally {
       setLoading(false)
     }
@@ -98,7 +372,7 @@ function RoleDashboard({ user, onLogout }) {
     const selected = assignments[complaintId] || {}
 
     if (!selected.departmentId || !selected.officerId) {
-      setError('Please select both a department and an officer.')
+      setError(t.selectBoth)
       return
     }
 
@@ -115,7 +389,7 @@ function RoleDashboard({ user, onLogout }) {
         })
       })
 
-      setMessage(`Complaint #${complaintId} assigned successfully.`)
+      setMessage(`${t.complaintAssigned} (#${complaintId})`)
       await loadData()
     } catch (e) {
       setError(e.message)
@@ -135,7 +409,7 @@ function RoleDashboard({ user, onLogout }) {
         body: JSON.stringify({ status })
       })
 
-      setMessage(`Complaint #${complaintId} status updated.`)
+      setMessage(`${t.statusUpdated} (#${complaintId})`)
       await loadData()
     } catch (e) {
       setError(e.message)
@@ -163,7 +437,7 @@ function RoleDashboard({ user, onLogout }) {
         password: ''
       })
 
-      setMessage('Officer account created successfully.')
+      setMessage(t.officerCreated)
       await loadData()
     } catch (e) {
       setError(e.message)
@@ -190,7 +464,6 @@ function RoleDashboard({ user, onLogout }) {
 
   return (
     <div className="role-dashboard">
-
       <style>{`
         .role-dashboard {
           min-height: 100vh;
@@ -198,7 +471,6 @@ function RoleDashboard({ user, onLogout }) {
           color: #17233b;
           font-family: 'DM Sans', Arial, sans-serif;
         }
-
         .role-topbar {
           background: white;
           min-height: 76px;
@@ -208,14 +480,14 @@ function RoleDashboard({ user, onLogout }) {
           align-items: center;
           border-bottom: 1px solid #e5eaf2;
           gap: 20px;
+          flex-wrap: wrap;
         }
-
         .role-brand, .role-user {
           display: flex;
           align-items: center;
           gap: 12px;
+          flex-wrap: wrap;
         }
-
         .logo-icon {
           width: 40px;
           height: 40px;
@@ -227,7 +499,6 @@ function RoleDashboard({ user, onLogout }) {
           font-size: 20px;
           font-weight: 800;
         }
-
         .role-tag {
           background: #e8edff;
           color: #3456c0;
@@ -236,12 +507,10 @@ function RoleDashboard({ user, onLogout }) {
           font-size: 11px;
           font-weight: 800;
         }
-
         .role-main {
           width: min(1200px, 92%);
           margin: 40px auto;
         }
-
         .role-heading {
           display: flex;
           justify-content: space-between;
@@ -249,24 +518,20 @@ function RoleDashboard({ user, onLogout }) {
           gap: 20px;
           margin-bottom: 25px;
         }
-
         .tagline {
           color: #4169e1;
           font-size: 12px;
           font-weight: 800;
-          letter-spacing: 2px;
+          letter-spacing: 1px;
         }
-
         .role-heading h1 {
           font-size: 30px;
           margin: 14px 0;
         }
-
         .role-heading p, .role-panel-heading p {
           color: #64748b;
           line-height: 1.6;
         }
-
         .role-dashboard button {
           cursor: pointer;
           border: none;
@@ -276,28 +541,26 @@ function RoleDashboard({ user, onLogout }) {
           font-weight: 700;
           transition: 0.2s;
         }
-
         .primary-btn, .secondary-btn, .login-btn {
           background: #4169e1;
           color: white;
         }
-
-        .role-dashboard button:hover {
-          filter: brightness(0.94);
-        }
-
+        .role-dashboard button:hover { filter: brightness(0.94); }
         .role-dashboard button:disabled {
           opacity: 0.6;
           cursor: not-allowed;
         }
-
+        .language-select {
+          width: auto !important;
+          min-width: 105px !important;
+          padding: 10px !important;
+        }
         .role-stats {
           display: grid;
           grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 16px;
           margin: 25px 0;
         }
-
         .role-stat {
           background: white;
           border: 1px solid #e5eaf2;
@@ -308,18 +571,15 @@ function RoleDashboard({ user, onLogout }) {
           gap: 12px;
           box-shadow: 0 4px 15px rgba(20,40,80,0.04);
         }
-
         .role-stat span {
           color: #64748b;
           font-size: 13px;
           font-weight: 600;
         }
-
         .role-stat strong {
           font-size: 30px;
           color: #17233b;
         }
-
         .role-panel {
           background: white;
           border: 1px solid #e5eaf2;
@@ -328,7 +588,6 @@ function RoleDashboard({ user, onLogout }) {
           margin: 24px 0;
           box-shadow: 0 4px 18px rgba(20,40,80,0.04);
         }
-
         .role-panel-heading {
           display: flex;
           justify-content: space-between;
@@ -336,21 +595,14 @@ function RoleDashboard({ user, onLogout }) {
           gap: 15px;
           margin-bottom: 22px;
         }
-
-        .role-panel h2 {
-          font-size: 21px;
-          margin-bottom: 8px;
-        }
-
+        .role-panel h2 { font-size: 21px; margin-bottom: 8px; }
         .officer-create-form {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
           gap: 12px;
           margin: 20px 0 25px;
         }
-
-        .role-dashboard input,
-        .role-dashboard select {
+        .role-dashboard input, .role-dashboard select {
           width: 100%;
           min-width: 0;
           padding: 13px;
@@ -360,18 +612,8 @@ function RoleDashboard({ user, onLogout }) {
           color: #17233b;
           font-size: 14px;
         }
-
-        .subheading {
-          font-size: 16px;
-          margin: 15px 0;
-        }
-
-        .officer-list {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-        }
-
+        .subheading { font-size: 16px; margin: 15px 0; }
+        .officer-list { display: flex; flex-direction: column; gap: 12px; }
         .officer-item {
           display: flex;
           align-items: center;
@@ -380,7 +622,6 @@ function RoleDashboard({ user, onLogout }) {
           padding: 14px;
           border-radius: 10px;
         }
-
         .officer-avatar {
           width: 42px;
           height: 42px;
@@ -392,7 +633,6 @@ function RoleDashboard({ user, onLogout }) {
           color: #4169e1;
           font-weight: 800;
         }
-
         .officer-details {
           display: flex;
           flex-direction: column;
@@ -400,56 +640,37 @@ function RoleDashboard({ user, onLogout }) {
           flex: 1;
           min-width: 0;
         }
-
         .officer-details span {
           color: #64748b;
           font-size: 13px;
           overflow-wrap: anywhere;
         }
-
-        .count-label, .muted {
-          color: #64748b;
-          font-size: 13px;
-        }
-
-        .role-complaint-list {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-        }
-
+        .count-label, .muted { color: #64748b; font-size: 13px; }
+        .role-complaint-list { display: flex; flex-direction: column; gap: 16px; }
         .role-complaint {
           border: 1px solid #e5eaf2;
           border-radius: 13px;
           padding: 22px;
           background: white;
         }
-
         .role-complaint-top {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
           gap: 15px;
         }
-
         .complaint-id {
           color: #4169e1;
           font-size: 11px;
           font-weight: 800;
           letter-spacing: 1px;
         }
-
-        .role-complaint h3 {
-          margin: 8px 0;
-          font-size: 17px;
-        }
-
+        .role-complaint h3 { margin: 8px 0; font-size: 17px; }
         .role-description {
           color: #64748b;
           line-height: 1.7;
           margin: 12px 0;
         }
-
         .status {
           border-radius: 20px;
           padding: 6px 11px;
@@ -457,44 +678,22 @@ function RoleDashboard({ user, onLogout }) {
           font-weight: 800;
           white-space: nowrap;
         }
-
-        .status.pending {
-          background: #fff4d8;
-          color: #956300;
-        }
-
-        .status.progress {
-          background: #e8efff;
-          color: #3456c0;
-        }
-
-        .status.resolved {
-          background: #e5f7eb;
-          color: #16733c;
-        }
-
-        .status.rejected {
-          background: #ffe8e8;
-          color: #bd3030;
-        }
-
+        .status.pending { background: #fff4d8; color: #956300; }
+        .status.progress { background: #e8efff; color: #3456c0; }
+        .status.resolved { background: #e5f7eb; color: #16733c; }
+        .status.rejected { background: #ffe8e8; color: #bd3030; }
         .complaint-meta {
           display: flex;
           flex-wrap: wrap;
           gap: 10px 22px;
           margin: 17px 0;
         }
-
         .complaint-meta span {
           color: #64748b;
           font-size: 13px;
           line-height: 1.6;
         }
-
-        .complaint-meta strong {
-          color: #17233b;
-        }
-
+        .complaint-meta strong { color: #17233b; }
         .assignment-controls {
           display: grid;
           grid-template-columns: 1fr 1fr auto;
@@ -502,99 +701,44 @@ function RoleDashboard({ user, onLogout }) {
           align-items: center;
           margin-top: 18px;
         }
-
         .officer-status-control {
           display: flex;
           align-items: center;
           gap: 15px;
           margin-top: 18px;
         }
-
-        .officer-status-control label {
-          font-weight: 700;
-          font-size: 13px;
-        }
-
-        .officer-status-control select {
-          max-width: 260px;
-        }
-
+        .officer-status-control label { font-weight: 700; font-size: 13px; }
+        .officer-status-control select { max-width: 260px; }
         .role-message {
           padding: 13px 16px;
           border-radius: 9px;
           margin: 15px 0;
         }
-
-        .error-message {
-          background: #fff0f0;
-          color: #c62828;
-        }
-
-        .success-message {
-          background: #eaf8ef;
-          color: #16733c;
-        }
-
-        .role-loading {
-          padding: 50px;
-          text-align: center;
-          color: #64748b;
-        }
-
+        .error-message { background: #fff0f0; color: #c62828; }
+        .success-message { background: #eaf8ef; color: #16733c; }
+        .role-loading { padding: 50px; text-align: center; color: #64748b; }
         .role-dashboard footer {
           text-align: center;
           padding: 30px 15px;
           color: #64748b;
           font-size: 13px;
         }
-
-        .role-dashboard footer strong {
-          color: #17233b;
-          font-size: 16px;
-        }
-
+        .role-dashboard footer strong { color: #17233b; font-size: 16px; }
         @media (max-width: 950px) {
-          .role-stats {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-
-          .officer-create-form {
-            grid-template-columns: 1fr 1fr;
-          }
-
-          .assignment-controls {
-            grid-template-columns: 1fr 1fr;
-          }
+          .role-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .officer-create-form { grid-template-columns: 1fr 1fr; }
+          .assignment-controls { grid-template-columns: 1fr 1fr; }
         }
-
         @media (max-width: 600px) {
           .role-topbar, .role-heading {
             flex-direction: column;
             align-items: flex-start;
           }
-
-          .role-stats {
-            grid-template-columns: 1fr 1fr;
-          }
-
-          .officer-create-form,
-          .assignment-controls {
-            grid-template-columns: 1fr;
-          }
-
-          .role-panel {
-            padding: 17px;
-          }
-
-          .role-complaint {
-            padding: 16px;
-          }
-
-          .complaint-meta {
-            flex-direction: column;
-            gap: 8px;
-          }
-
+          .role-stats { grid-template-columns: 1fr 1fr; }
+          .officer-create-form, .assignment-controls { grid-template-columns: 1fr; }
+          .role-panel { padding: 17px; }
+          .role-complaint { padding: 16px; }
+          .complaint-meta { flex-direction: column; gap: 8px; }
           .officer-status-control {
             flex-direction: column;
             align-items: flex-start;
@@ -607,14 +751,27 @@ function RoleDashboard({ user, onLogout }) {
           <span className="logo-icon">C</span>
           <strong>CivicFlow</strong>
           <span className="role-tag">
-            {isAdmin ? 'ADMIN' : 'OFFICER'}
+            {isAdmin ? t.admin : t.officer}
           </span>
         </div>
 
         <div className="role-user">
+          <label htmlFor="role-language" className="muted">
+            {t.language}
+          </label>
+          <select
+            id="role-language"
+            className="language-select"
+            value={language}
+            onChange={e => onLanguageChange(e.target.value)}
+          >
+            <option value="en">English</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिन्दी</option>
+          </select>
           <span>{user.fullName}</span>
           <button className="login-btn" onClick={onLogout}>
-            Logout
+            {t.logout}
           </button>
         </div>
       </header>
@@ -623,62 +780,64 @@ function RoleDashboard({ user, onLogout }) {
         <div className="role-heading">
           <div>
             <span className="tagline">
-              {isAdmin ? 'ADMINISTRATION CENTER' : 'OFFICER WORKSPACE'}
+              {isAdmin ? t.adminCenter : t.officerWorkspace}
             </span>
 
             <h1>
-              {isAdmin ? 'Admin Dashboard' : 'Officer Dashboard'}
+              {isAdmin ? t.adminDashboard : t.officerDashboard}
             </h1>
 
             <p>
-              {isAdmin
-                ? 'Monitor complaints, manage officers and coordinate civic services.'
-                : 'Review your assigned complaints and keep citizens informed.'}
+              {isAdmin ? t.adminDescription : t.officerDescription}
             </p>
           </div>
 
           <button className="secondary-btn" onClick={loadData}>
-            Refresh Data
+            {t.refresh}
           </button>
         </div>
 
         {error && (
-          <div className="role-message error-message">{error}</div>
+          <div className="role-message error-message" role="alert">
+            {error}
+          </div>
         )}
 
         {message && (
-          <div className="role-message success-message">{message}</div>
+          <div className="role-message success-message" role="status">
+            {message}
+          </div>
         )}
 
         {loading ? (
-          <div className="role-loading">Loading dashboard...</div>
+          <div className="role-loading">{t.loading}</div>
         ) : (
           <>
             <section className="role-stats">
               <article className="role-stat">
-                <span>Total Complaints</span>
+                <span>{t.total}</span>
                 <strong>{total}</strong>
               </article>
 
               <article className="role-stat">
-                <span>Pending / Active</span>
+                <span>{t.pending}</span>
                 <strong>{pending}</strong>
               </article>
 
               <article className="role-stat">
-                <span>Resolved</span>
+                <span>{t.resolved}</span>
                 <strong>{resolved}</strong>
               </article>
 
               {isAdmin && (
                 <>
                   <article className="role-stat">
-                    <span>Unassigned</span>
+                    <span>{t.unassigned}</span>
                     <strong>{unassigned}</strong>
                   </article>
 
                   <article className="role-stat">
-                    <span>Officers</span>
+                    <span>{t.officers}</span>
                     <strong>{officers.length}</strong>
                   </article>
                 </>
@@ -689,17 +848,14 @@ function RoleDashboard({ user, onLogout }) {
               <section className="role-panel">
                 <div className="role-panel-heading">
                   <div>
-                    <h2>Officer Management</h2>
-                    <p>Create officer accounts for complaint handling.</p>
+                    <h2>{t.officerManagement}</h2>
+                    <p>{t.createOfficerDescription}</p>
                   </div>
                 </div>
 
-                <form
-                  className="officer-create-form"
-                  onSubmit={createOfficer}
-                >
+                <form className="officer-create-form" onSubmit={createOfficer}>
                   <input
-                    placeholder="Officer full name"
+                    placeholder={t.officerName}
                     value={officerForm.fullName}
                     onChange={e =>
                       setOfficerForm({
@@ -712,7 +868,7 @@ function RoleDashboard({ user, onLogout }) {
 
                   <input
                     type="email"
-                    placeholder="Officer email"
+                    placeholder={t.officerEmail}
                     value={officerForm.email}
                     onChange={e =>
                       setOfficerForm({
@@ -725,7 +881,7 @@ function RoleDashboard({ user, onLogout }) {
 
                   <input
                     type="password"
-                    placeholder="Temporary password (8-72 characters)"
+                    placeholder={t.temporaryPassword}
                     minLength={8}
                     maxLength={72}
                     value={officerForm.password}
@@ -742,16 +898,14 @@ function RoleDashboard({ user, onLogout }) {
                     className="primary-btn"
                     disabled={busyId === 'new-officer'}
                   >
-                    {busyId === 'new-officer'
-                      ? 'Creating...'
-                      : 'Create Officer'}
+                    {busyId === 'new-officer' ? t.creating : t.createOfficer}
                   </button>
                 </form>
 
-                <h3 className="subheading">Registered Officers</h3>
+                <h3 className="subheading">{t.registeredOfficers}</h3>
 
                 {officers.length === 0 ? (
-                  <p className="muted">No officers found.</p>
+                  <p className="muted">{t.noOfficers}</p>
                 ) : (
                   <div className="officer-list">
                     {officers.map(officer => (
@@ -765,7 +919,7 @@ function RoleDashboard({ user, onLogout }) {
                           <span>{officer.email}</span>
                         </div>
 
-                        <span className="role-tag">OFFICER</span>
+                        <span className="role-tag">{t.officer}</span>
                       </article>
                     ))}
                   </div>
@@ -777,21 +931,23 @@ function RoleDashboard({ user, onLogout }) {
               <div className="role-panel-heading">
                 <div>
                   <h2>
-                    {isAdmin ? 'All Complaints' : 'Assigned Complaints'}
+                    {isAdmin ? t.allComplaints : t.assignedComplaints}
                   </h2>
 
                   <p>
                     {isAdmin
-                      ? 'Review every complaint and assign it to the right team.'
-                      : 'Update the progress of complaints assigned to you.'}
+                      ? t.allComplaintsDescription
+                      : t.assignedComplaintsDescription}
                   </p>
                 </div>
 
-                <span className="count-label">{total} records</span>
+                <span className="count-label">
+                  {total} {t.records}
+                </span>
               </div>
 
               {complaints.length === 0 ? (
-                <p className="muted">No complaints available.</p>
+                <p className="muted">{t.noComplaints}</p>
               ) : (
                 <div className="role-complaint-list">
                   {complaints.map(item => (
@@ -805,7 +961,7 @@ function RoleDashboard({ user, onLogout }) {
                         </div>
 
                         <span className={`status ${statusClass(item.status)}`}>
-                          {item.status?.replaceAll('_', ' ')}
+                          {statusLabel(item.status, t)}
                         </span>
                       </div>
 
@@ -815,29 +971,36 @@ function RoleDashboard({ user, onLogout }) {
 
                       <div className="complaint-meta">
                         <span>
-                          <strong>Category:</strong> {item.category}
+                          <strong>{t.category}:</strong>{' '}
+                          {translatedValue(item.category, t.categories)}
                         </span>
 
                         <span>
-                          <strong>Location:</strong> {item.location}
+                          <strong>{t.location}:</strong> {item.location}
                         </span>
 
                         {isAdmin && (
                           <>
                             <span>
-                              <strong>Citizen:</strong> {item.citizenName || '-'}
+                              <strong>{t.citizen}:</strong>{' '}
+                              {item.citizenName || '-'}
                             </span>
 
                             <span>
-                              <strong>Email:</strong> {item.citizenEmail || '-'}
+                              <strong>{t.email}:</strong>{' '}
+                              {item.citizenEmail || '-'}
                             </span>
 
                             <span>
-                              <strong>Department:</strong> {item.departmentName || 'Not assigned'}
+                              <strong>{t.department}:</strong>{' '}
+                              {item.departmentName
+                                ? translatedValue(item.departmentName, t.departments)
+                                : t.notAssigned}
                             </span>
 
                             <span>
-                              <strong>Officer:</strong> {item.officerName || 'Not assigned'}
+                              <strong>{t.officerLabel}:</strong>{' '}
+                              {item.officerName || t.notAssigned}
                             </span>
                           </>
                         )}
@@ -857,14 +1020,14 @@ function RoleDashboard({ user, onLogout }) {
                               })
                             }
                           >
-                            <option value="">Select department</option>
+                            <option value="">{t.selectDepartment}</option>
 
                             {departments.map(department => (
                               <option
                                 key={department.id}
                                 value={department.id}
                               >
-                                {department.name}
+                                {translatedValue(department.name, t.departments)}
                               </option>
                             ))}
                           </select>
@@ -881,7 +1044,7 @@ function RoleDashboard({ user, onLogout }) {
                               })
                             }
                           >
-                            <option value="">Select officer</option>
+                            <option value="">{t.selectOfficer}</option>
 
                             {officers.map(officer => (
                               <option key={officer.id} value={officer.id}>
@@ -898,14 +1061,14 @@ function RoleDashboard({ user, onLogout }) {
                             onClick={() => assignComplaint(item.id)}
                           >
                             {busyId === item.id
-                              ? 'Assigning...'
-                              : 'Assign Complaint'}
+                              ? t.assigning
+                              : t.assignComplaint}
                           </button>
                         </div>
                       ) : (
                         <div className="officer-status-control">
                           <label htmlFor={`status-${item.id}`}>
-                            Update status
+                            {t.updateStatus}
                           </label>
 
                           <select
@@ -918,13 +1081,13 @@ function RoleDashboard({ user, onLogout }) {
                           >
                             {STATUSES.map(status => (
                               <option key={status} value={status}>
-                                {status.replaceAll('_', ' ')}
+                                {statusLabel(status, t)}
                               </option>
                             ))}
                           </select>
 
                           {busyId === item.id && (
-                            <span className="muted">Saving...</span>
+                            <span className="muted">{t.saving}</span>
                           )}
                         </div>
                       )}
@@ -939,7 +1102,7 @@ function RoleDashboard({ user, onLogout }) {
 
       <footer>
         <strong>CivicFlow</strong>
-        <p>Building better communities through accountable civic services.</p>
+        <p>{t.footer}</p>
       </footer>
     </div>
   )
