@@ -12,11 +12,28 @@ public class Complaint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Original complaint text is always preserved.
     @Column(nullable = false)
     private String title;
 
     @Column(nullable = false, length = 2000)
     private String description;
+
+    // Language in which the citizen submitted the complaint.
+    // Nullable temporarily to preserve compatibility with old records.
+    @Column(length = 5)
+    private String originalLanguage = "en";
+
+    // English translation will be stored separately.
+    @Column(length = 150)
+    private String translatedTitle;
+
+    @Column(length = 2000)
+    private String translatedDescription;
+
+    // PENDING, COMPLETED, FAILED, or NOT_REQUIRED.
+    @Column(length = 20)
+    private String translationStatus = "PENDING";
 
     @Column(nullable = false)
     private String category;
@@ -56,34 +73,115 @@ public class Complaint {
     public Complaint() {
     }
 
-    public Long getId() { return id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public String getTitle() {
+        return title;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-    public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
+    public String getDescription() {
+        return description;
+    }
 
-    public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-    public String getPhotoUrl() { return photoUrl; }
-    public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+    public String getOriginalLanguage() {
+        return originalLanguage;
+    }
 
-    public Status getStatus() { return status; }
-    public void setStatus(Status status) { this.status = status; }
+    public void setOriginalLanguage(String originalLanguage) {
+        this.originalLanguage = originalLanguage;
+    }
 
-    public User getCitizen() { return citizen; }
-    public void setCitizen(User citizen) { this.citizen = citizen; }
+    public String getTranslatedTitle() {
+        return translatedTitle;
+    }
 
-    public Department getDepartment() { return department; }
-    public void setDepartment(Department department) { this.department = department; }
+    public void setTranslatedTitle(String translatedTitle) {
+        this.translatedTitle = translatedTitle;
+    }
 
-    public User getAssignedOfficer() { return assignedOfficer; }
-    public void setAssignedOfficer(User assignedOfficer) { this.assignedOfficer = assignedOfficer; }
+    public String getTranslatedDescription() {
+        return translatedDescription;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setTranslatedDescription(String translatedDescription) {
+        this.translatedDescription = translatedDescription;
+    }
+
+    public String getTranslationStatus() {
+        return translationStatus;
+    }
+
+    public void setTranslationStatus(String translationStatus) {
+        this.translationStatus = translationStatus;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getPhotoUrl() {
+        return photoUrl;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public User getCitizen() {
+        return citizen;
+    }
+
+    public void setCitizen(User citizen) {
+        this.citizen = citizen;
+    }
+
+    public Department getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(Department department) {
+        this.department = department;
+    }
+
+    public User getAssignedOfficer() {
+        return assignedOfficer;
+    }
+
+    public void setAssignedOfficer(User assignedOfficer) {
+        this.assignedOfficer = assignedOfficer;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

@@ -82,7 +82,8 @@ public class ComplaintController {
                 request.title(),
                 request.description(),
                 request.category(),
-                request.location()
+                request.location(),
+                request.originalLanguage()
         );
 
         DepartmentRecommendationService.Recommendation recommendation =
@@ -125,6 +126,10 @@ public class ComplaintController {
                 complaint.getId(),
                 complaint.getTitle(),
                 complaint.getDescription(),
+                complaint.getOriginalLanguage(),
+                complaint.getTranslatedTitle(),
+                complaint.getTranslatedDescription(),
+                complaint.getTranslationStatus(),
                 complaint.getCategory(),
                 complaint.getLocation(),
                 complaint.getStatus(),
@@ -155,7 +160,9 @@ public class ComplaintController {
             @Size(max = 255)
             String location,
 
-            boolean allowSimilar
+            boolean allowSimilar,
+
+            String originalLanguage
     ) {}
 
     public record DuplicateCheckResponse(
@@ -168,6 +175,10 @@ public class ComplaintController {
             Long id,
             String title,
             String description,
+            String originalLanguage,
+            String translatedTitle,
+            String translatedDescription,
+            String translationStatus,
             String category,
             String location,
             Complaint.Status status,

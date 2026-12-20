@@ -40,7 +40,8 @@ public class ComplaintService {
             String title,
             String description,
             String category,
-            String location) {
+            String location,
+            String originalLanguage) {
 
         User citizen = userRepository.findByEmail(email)
                 .orElseThrow(() ->
@@ -51,11 +52,24 @@ public class ComplaintService {
                     "Only citizens can submit complaints");
         }
 
+        String language = originalLanguage == null
+                ? "en"
+                : originalLanguage.trim().toLowerCase(Locale.ROOT);
+
+        if (!Set.of("en", "mr", "hi").contains(language)) {
+            throw new IllegalArgumentException(
+                    "Unsupported complaint language");
+        }
+
         Complaint complaint = new Complaint();
         complaint.setTitle(title);
         complaint.setDescription(description);
         complaint.setCategory(category);
         complaint.setLocation(location);
+        complaint.setOriginalLanguage(language);
+        complaint.setTranslationStatus(
+                language.equals("en") ? "NOT_REQUIRED" : "PENDING"
+        );
         complaint.setCitizen(citizen);
         complaint.setStatus(Complaint.Status.SUBMITTED);
 

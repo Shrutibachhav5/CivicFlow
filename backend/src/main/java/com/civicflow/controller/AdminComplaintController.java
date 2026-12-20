@@ -1,3 +1,4 @@
+
 package com.civicflow.controller;
 
 import com.civicflow.entity.Complaint;
@@ -70,6 +71,12 @@ public class AdminComplaintController {
                 complaint.getId(),
                 complaint.getTitle(),
                 complaint.getDescription(),
+
+                complaint.getOriginalLanguage(),
+                complaint.getTranslatedTitle(),
+                complaint.getTranslatedDescription(),
+                complaint.getTranslationStatus(),
+
                 complaint.getCategory(),
                 complaint.getLocation(),
                 complaint.getPhotoUrl(),
@@ -116,6 +123,10 @@ public class AdminComplaintController {
             Long id,
             String title,
             String description,
+            String originalLanguage,
+            String translatedTitle,
+            String translatedDescription,
+            String translationStatus,
             String category,
             String location,
             String photoUrl,

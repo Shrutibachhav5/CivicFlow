@@ -408,7 +408,8 @@ function App() {
       title: complaint.title.trim(),
       description: complaint.description.trim(),
       category: complaint.category,
-      location: complaint.location.trim()
+      location: complaint.location.trim(),
+      originalLanguage: language
     }
 
     setPendingComplaint(payload)
