@@ -1,4 +1,3 @@
-
 package com.civicflow.controller;
 
 import com.civicflow.entity.Complaint;
@@ -64,8 +63,7 @@ public class AdminComplaintController {
         return ResponseEntity.ok(response);
     }
 
-    private static AdminComplaintResponse toResponse(
-            Complaint complaint) {
+    private static AdminComplaintResponse toResponse(Complaint complaint) {
 
         return new AdminComplaintResponse(
                 complaint.getId(),
@@ -80,6 +78,11 @@ public class AdminComplaintController {
                 complaint.getCategory(),
                 complaint.getLocation(),
                 complaint.getPhotoUrl(),
+
+                // Evidence information
+                complaint.getEvidenceFileName(),
+                complaint.getEvidenceContentType(),
+
                 complaint.getStatus(),
                 complaint.getCreatedAt(),
 
@@ -130,6 +133,8 @@ public class AdminComplaintController {
             String category,
             String location,
             String photoUrl,
+            String evidenceFileName,
+            String evidenceContentType,
             Complaint.Status status,
             LocalDateTime createdAt,
             Long citizenId,

@@ -1,5 +1,4 @@
-﻿
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 
 const API = 'http://localhost:8080'
 
@@ -69,6 +68,9 @@ const translations = {
     selectBoth: 'Please select both a department and an officer.',
     loadError: 'Could not load dashboard data.',
     requestError: 'Request failed',
+    evidence: 'Evidence',
+    openEvidence: 'Open Photo / Video',
+    noEvidence: 'No evidence attached.',
     footer: 'Building better communities through accountable civic services.',
     categories: {
       GARBAGE: 'Garbage',
@@ -153,6 +155,9 @@ const translations = {
     selectBoth: 'कृपया विभाग आणि अधिकारी दोन्ही निवडा.',
     loadError: 'डॅशबोर्डची माहिती लोड करता आली नाही.',
     requestError: 'विनंती अयशस्वी',
+    evidence: 'पुरावा',
+    openEvidence: 'फोटो / व्हिडिओ उघडा',
+    noEvidence: 'कोणताही पुरावा जोडलेला नाही.',
     footer: 'जबाबदार नागरी सेवांद्वारे उत्तम समुदाय निर्माण करूया.',
     categories: {
       GARBAGE: 'कचरा',
@@ -237,6 +242,9 @@ const translations = {
     selectBoth: 'कृपया विभाग और अधिकारी दोनों चुनें।',
     loadError: 'डैशबोर्ड की जानकारी लोड नहीं हो सकी।',
     requestError: 'अनुरोध विफल',
+    evidence: 'प्रमाण',
+    openEvidence: 'फोटो / वीडियो खोलें',
+    noEvidence: 'कोई प्रमाण संलग्न नहीं है।',
     footer: 'जवाबदेह नागरिक सेवाओं के माध्यम से बेहतर समुदाय बनाएँ।',
     categories: {
       GARBAGE: 'कचरा',
@@ -720,6 +728,27 @@ function RoleDashboard({
         .error-message { background: #fff0f0; color: #c62828; }
         .success-message { background: #eaf8ef; color: #16733c; }
         .role-loading { padding: 50px; text-align: center; color: #64748b; }
+        .evidence-section {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 16px;
+          padding: 14px;
+          background: #f5f7fc;
+          border-radius: 10px;
+        }
+        .evidence-link {
+          display: inline-block;
+          padding: 10px 15px;
+          border-radius: 8px;
+          background: #4169e1;
+          color: white;
+          font-size: 13px;
+          font-weight: 700;
+          text-decoration: none;
+        }
+        .evidence-link:hover { filter: brightness(0.94); }
         .role-dashboard footer {
           text-align: center;
           padding: 30px 15px;
@@ -1009,6 +1038,24 @@ function RoleDashboard({
                         )}
                       </div>
 
+                      {/* Complaint photo/video evidence */}
+                      <div className="evidence-section">
+                        <strong>{t.evidence}:</strong>
+
+                        {item.evidenceFileName ? (
+                          <a
+                            className="evidence-link"
+                            href={`${API}/api/complaints/${item.id}/evidence`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {t.openEvidence}
+                          </a>
+                        ) : (
+                          <span className="muted">{t.noEvidence}</span>
+                        )}
+                      </div>
+
                       {isAdmin ? (
                         <div className="assignment-controls">
                           <select
@@ -1112,4 +1159,3 @@ function RoleDashboard({
 }
 
 export default RoleDashboard
-

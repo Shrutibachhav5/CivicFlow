@@ -42,6 +42,11 @@ public class Complaint {
     private String location;
 
     private String photoUrl;
+    @Column(name = "evidence_file_name")
+    private String evidenceFileName;
+
+    @Column(name = "evidence_content_type")
+    private String evidenceContentType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -184,4 +189,19 @@ public class Complaint {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
+   public String getEvidenceFileName() {
+    return evidenceFileName;
+   }
+
+   public void setEvidenceFileName(String evidenceFileName) {
+    this.evidenceFileName = evidenceFileName;
+  }
+
+  public String getEvidenceContentType() {
+    return evidenceContentType;
+   }
+
+  public void setEvidenceContentType(String evidenceContentType) {
+    this.evidenceContentType = evidenceContentType;
+  }
 }

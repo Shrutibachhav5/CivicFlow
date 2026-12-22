@@ -20,8 +20,7 @@ public class OfficerController {
 
     private final OfficerComplaintService complaintService;
 
-    public OfficerController(
-            OfficerComplaintService complaintService) {
+    public OfficerController(OfficerComplaintService complaintService) {
         this.complaintService = complaintService;
     }
 
@@ -54,8 +53,7 @@ public class OfficerController {
         return ResponseEntity.ok(toResponse(complaint));
     }
 
-    private static ComplaintResponse toResponse(
-            Complaint complaint) {
+    private static ComplaintResponse toResponse(Complaint complaint) {
 
         return new ComplaintResponse(
                 complaint.getId(),
@@ -63,6 +61,11 @@ public class OfficerController {
                 complaint.getDescription(),
                 complaint.getCategory(),
                 complaint.getLocation(),
+
+                // Evidence information
+                complaint.getEvidenceFileName(),
+                complaint.getEvidenceContentType(),
+
                 complaint.getStatus(),
                 complaint.getCreatedAt()
         );
@@ -78,6 +81,8 @@ public class OfficerController {
             String description,
             String category,
             String location,
+            String evidenceFileName,
+            String evidenceContentType,
             Complaint.Status status,
             LocalDateTime createdAt
     ) {}
