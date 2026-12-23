@@ -102,7 +102,13 @@ const words = {
     complaintNumber: 'Complaint ID',
     complaintRequired: 'Please complete all complaint fields.',
     uploadInProgress: 'Uploading evidence...',
-    noEvidence: 'No evidence attached.'
+    noEvidence: 'No evidence attached.',
+    voiceInput: 'Speak your complaint',
+    stopRecording: 'Stop recording',
+    listening: 'Listening... Speak now.',
+    voiceUnsupported: 'Voice input is not supported in this browser. Please type your complaint.',
+    voicePermission: 'Microphone access was denied. Please allow microphone access or type your complaint.',
+    voiceError: 'Voice input could not start. Please try again or type your complaint.'
   },
 
   mr: {
@@ -200,7 +206,13 @@ const words = {
     complaintNumber: 'तक्रार क्रमांक',
     complaintRequired: 'कृपया तक्रारीची सर्व माहिती भरा.',
     uploadInProgress: 'पुरावा अपलोड होत आहे...',
-    noEvidence: 'पुरावा जोडलेला नाही.'
+    noEvidence: 'पुरावा जोडलेला नाही.',
+    voiceInput: 'तुमची तक्रार बोला',
+    stopRecording: 'रेकॉर्डिंग थांबवा',
+    listening: 'ऐकत आहे... आता बोला.',
+    voiceUnsupported: 'या ब्राउझरमध्ये आवाजाद्वारे मजकूर उपलब्ध नाही. कृपया तक्रार टाइप करा.',
+    voicePermission: 'मायक्रोफोनची परवानगी नाकारली आहे. परवानगी द्या किंवा तक्रार टाइप करा.',
+    voiceError: 'आवाज ओळख सुरू होऊ शकली नाही. पुन्हा प्रयत्न करा किंवा तक्रार टाइप करा.'
   },
 
   hi: {
@@ -298,7 +310,13 @@ const words = {
     complaintNumber: 'शिकायत क्रमांक',
     complaintRequired: 'कृपया शिकायत की सभी जानकारी भरें।',
     uploadInProgress: 'प्रमाण अपलोड हो रहा है...',
-    noEvidence: 'कोई प्रमाण संलग्न नहीं है।'
+    noEvidence: 'कोई प्रमाण संलग्न नहीं है।',
+    voiceInput: 'अपनी शिकायत बोलें',
+    stopRecording: 'रिकॉर्डिंग रोकें',
+    listening: 'सुन रहा है... अब बोलें।',
+    voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। कृपया शिकायत टाइप करें।',
+    voicePermission: 'माइक्रोफ़ोन की अनुमति नहीं मिली। अनुमति दें या शिकायत टाइप करें।',
+    voiceError: 'वॉइस इनपुट शुरू नहीं हो सका। फिर कोशिश करें या शिकायत टाइप करें।'
   }
 }
 
@@ -307,6 +325,27 @@ const emptyComplaint = {
   description: '',
   category: '',
   location: ''
+}
+
+function createComplaintTitle(transcript) {
+  const cleaned = transcript
+    .replace(/^[\\s.,!?;:]+|[\\s.,!?;:]+$/g, '')
+    .replace(/^(there is|there are|i want to report|i would like to report|please help with|the problem is)\\s+/i, '')
+    .split(/[.!?।॥\\n]/)[0]
+    .trim()
+
+  if (!cleaned) return ''
+
+  const words = cleaned.split(/\\s+/)
+  let title = words.length > 10
+    ? `${words.slice(0, 10).join(' ')}…`
+    : cleaned
+
+  if (title.length > 75) {
+    title = `${title.slice(0, 72).replace(/\\s+\\S*$/, '').trim()}…`
+  }
+
+  return title.charAt(0).toLocaleUpperCase() + title.slice(1)
 }
 
 function App() {
@@ -340,9 +379,21 @@ function App() {
 
   const [evidenceFile, setEvidenceFile] = useState(null)
   const [evidencePreview, setEvidencePreview] = useState('')
+  const [isListening, setIsListening] = useState(false)
+  const [voiceError, setVoiceError] = useState('')
+  const recognitionRef = useRef(null)
   const evidenceInputRef = useRef(null)
 
   const t = words[language] || words.en
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop()
+        recognitionRef.current = null
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (!evidenceFile) {
@@ -589,6 +640,80 @@ function App() {
 
     if (evidenceInputRef.current) {
       evidenceInputRef.current.value = ''
+    }
+  }
+
+  function toggleVoiceInput() {
+    setVoiceError('')
+
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop()
+      return
+    }
+
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition
+
+    if (!SpeechRecognition) {
+      setVoiceError(t.voiceUnsupported)
+      return
+    }
+
+    try {
+      const recognition = new SpeechRecognition()
+      recognition.lang = language === 'mr'
+        ? 'mr-IN'
+        : language === 'hi'
+          ? 'hi-IN'
+          : 'en-IN'
+      recognition.continuous = false
+      recognition.interimResults = false
+      recognition.maxAlternatives = 1
+
+      recognition.onstart = () => {
+        setIsListening(true)
+        setVoiceError('')
+      }
+
+      recognition.onresult = event => {
+        const transcript = Array.from(event.results)
+          .map(result => result[0]?.transcript || '')
+          .join(' ')
+          .trim()
+
+        if (transcript) {
+          setComplaint(current => ({
+            ...current,
+            title: current.title.trim()
+              ? current.title
+              : createComplaintTitle(transcript),
+            description: current.description
+              ? `${current.description.trim()} ${transcript}`
+              : transcript
+          }))
+        }
+      }
+
+      recognition.onerror = event => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setVoiceError(t.voicePermission)
+        } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
+          setVoiceError(t.voiceError)
+        }
+      }
+
+      recognition.onend = () => {
+        setIsListening(false)
+        recognitionRef.current = null
+      }
+
+      recognitionRef.current = recognition
+      recognition.start()
+    } catch (error) {
+      console.error('Voice input:', error)
+      setIsListening(false)
+      recognitionRef.current = null
+      setVoiceError(t.voiceError)
     }
   }
 
@@ -1140,6 +1265,28 @@ function App() {
                   }
                   required
                 />
+
+                <div className="voice-input-controls">
+                  <button
+                    type="button"
+                    className={isListening ? 'secondary-btn voice-recording' : 'secondary-btn'}
+                    onClick={toggleVoiceInput}
+                    disabled={busy}
+                  >
+                    {isListening ? `● ${t.stopRecording}` : `🎙️ ${t.voiceInput}`}
+                  </button>
+                  {isListening && (
+                    <span className="evidence-help" role="status">
+                      {t.listening}
+                    </span>
+                  )}
+                </div>
+
+                {voiceError && (
+                  <p className="error-message" role="alert">
+                    {voiceError}
+                  </p>
+                )}
 
                 <label>{t.category}</label>
 
