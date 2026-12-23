@@ -20,7 +20,6 @@ public class Complaint {
     private String description;
 
     // Language in which the citizen submitted the complaint.
-    // Nullable temporarily to preserve compatibility with old records.
     @Column(length = 5)
     private String originalLanguage = "en";
 
@@ -41,7 +40,12 @@ public class Complaint {
     @Column(nullable = false)
     private String location;
 
+    // Exact location selected on the map.
+    private Double latitude;
+    private Double longitude;
+
     private String photoUrl;
+
     @Column(name = "evidence_file_name")
     private String evidenceFileName;
 
@@ -146,12 +150,44 @@ public class Complaint {
         this.location = location;
     }
 
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
     public String getPhotoUrl() {
         return photoUrl;
     }
 
     public void setPhotoUrl(String photoUrl) {
         this.photoUrl = photoUrl;
+    }
+
+    public String getEvidenceFileName() {
+        return evidenceFileName;
+    }
+
+    public void setEvidenceFileName(String evidenceFileName) {
+        this.evidenceFileName = evidenceFileName;
+    }
+
+    public String getEvidenceContentType() {
+        return evidenceContentType;
+    }
+
+    public void setEvidenceContentType(String evidenceContentType) {
+        this.evidenceContentType = evidenceContentType;
     }
 
     public Status getStatus() {
@@ -189,19 +225,4 @@ public class Complaint {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
-   public String getEvidenceFileName() {
-    return evidenceFileName;
-   }
-
-   public void setEvidenceFileName(String evidenceFileName) {
-    this.evidenceFileName = evidenceFileName;
-  }
-
-  public String getEvidenceContentType() {
-    return evidenceContentType;
-   }
-
-  public void setEvidenceContentType(String evidenceContentType) {
-    this.evidenceContentType = evidenceContentType;
-  }
 }

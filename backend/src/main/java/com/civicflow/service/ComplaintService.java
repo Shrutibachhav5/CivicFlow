@@ -1,3 +1,4 @@
+
 package com.civicflow.service;
 
 import com.civicflow.entity.Complaint;
@@ -41,7 +42,9 @@ public class ComplaintService {
             String description,
             String category,
             String location,
-            String originalLanguage) {
+            String originalLanguage,
+            Double latitude,
+            Double longitude) {
 
         User citizen = userRepository.findByEmail(email)
                 .orElseThrow(() ->
@@ -61,15 +64,36 @@ public class ComplaintService {
                     "Unsupported complaint language");
         }
 
+        // Coordinates must either both be present or both be absent.
+        if ((latitude == null) != (longitude == null)) {
+            throw new IllegalArgumentException(
+                    "Both latitude and longitude must be provided together");
+        }
+
+        // Validate geographic coordinate ranges.
+        if (latitude != null
+                && (latitude < -90 || latitude > 90
+                || longitude < -180 || longitude > 180)) {
+            throw new IllegalArgumentException(
+                    "Invalid map coordinates");
+        }
+
         Complaint complaint = new Complaint();
+
         complaint.setTitle(title);
         complaint.setDescription(description);
         complaint.setCategory(category);
         complaint.setLocation(location);
+
+        complaint.setLatitude(latitude);
+        complaint.setLongitude(longitude);
+
         complaint.setOriginalLanguage(language);
+
         complaint.setTranslationStatus(
                 language.equals("en") ? "NOT_REQUIRED" : "PENDING"
         );
+
         complaint.setCitizen(citizen);
         complaint.setStatus(Complaint.Status.SUBMITTED);
 

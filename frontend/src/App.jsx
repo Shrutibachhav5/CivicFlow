@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import RoleDashboard from './RoleDashboard'
+import LocationPicker from './LocationPicker'
 
 const API = 'http://localhost:8080'
 
@@ -52,6 +53,8 @@ const words = {
     description: 'Description',
     category: 'Category',
     location: 'Location',
+    mapHelp: 'Search for the problem area, then click the map or drag the pin to its exact location.',
+    locationRequired: 'Please select the exact problem location on the map.',
     choose: 'Choose a category',
     garbage: 'Garbage / Waste',
     water: 'Water Supply',
@@ -148,6 +151,8 @@ const words = {
     description: 'समस्येचे वर्णन',
     category: 'तक्रारीचा प्रकार',
     location: 'ठिकाण',
+    mapHelp: 'समस्येचे ठिकाण शोधा. नकाशावर क्लिक करून किंवा पिन हलवून अचूक जागा निवडा.',
+    locationRequired: 'कृपया नकाशावर समस्येचे अचूक ठिकाण निवडा.',
     choose: 'प्रकार निवडा',
     garbage: 'कचरा / स्वच्छता',
     water: 'पाणीपुरवठा',
@@ -244,6 +249,8 @@ const words = {
     description: 'समस्या का विवरण',
     category: 'श्रेणी',
     location: 'स्थान',
+    mapHelp: 'समस्या का स्थान खोजें। फिर नक्शे पर क्लिक करके या पिन खिसकाकर सही जगह चुनें।',
+    locationRequired: 'कृपया नक्शे पर समस्या का सही स्थान चुनें।',
     choose: 'श्रेणी चुनें',
     garbage: 'कचरा / सफाई',
     water: 'जल आपूर्ति',
@@ -324,6 +331,7 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [complaint, setComplaint] = useState(emptyComplaint)
+  const [selectedLocation, setSelectedLocation] = useState(null)
   const [complaintError, setComplaintError] = useState('')
   const [message, setMessage] = useState('')
   const [pendingComplaint, setPendingComplaint] = useState(null)
@@ -654,6 +662,7 @@ function App() {
     }
 
     setComplaint(emptyComplaint)
+    setSelectedLocation(null)
     setEvidenceFile(null)
 
     if (evidenceInputRef.current) {
@@ -684,12 +693,19 @@ function App() {
       return
     }
 
+    if (!selectedLocation) {
+      setComplaintError(t.locationRequired)
+      return
+    }
+
     const payload = {
       title: complaint.title.trim(),
       description: complaint.description.trim(),
       category: complaint.category,
       location: complaint.location.trim(),
-      originalLanguage: language
+      originalLanguage: language,
+      latitude: selectedLocation.lat,
+      longitude: selectedLocation.lng
     }
 
     setPendingComplaint(payload)
@@ -1156,13 +1172,28 @@ function App() {
                 <input
                   value={complaint.location}
                   maxLength={255}
-                  onChange={e =>
+                  onChange={e => {
                     setComplaint({
                       ...complaint,
                       location: e.target.value
                     })
-                  }
+                    setSelectedLocation(null)
+                  }}
                   required
+                />
+
+                <p className="evidence-help">{t.mapHelp}</p>
+                <LocationPicker
+                  value={selectedLocation}
+                  onChange={location => {
+                    setSelectedLocation({ lat: location.lat, lng: location.lng })
+                    if (location.address) {
+                      setComplaint(current => ({
+                        ...current,
+                        location: location.address.slice(0, 255)
+                      }))
+                    }
+                  }}
                 />
 
                 <label>{t.evidence}</label>
