@@ -1,3 +1,4 @@
+
 package com.civicflow.service;
 
 import com.civicflow.entity.Complaint;
@@ -18,15 +19,18 @@ public class OfficerComplaintService {
     private final ComplaintRepository complaintRepository;
     private final UserRepository userRepository;
     private final ComplaintActivityService activityService;
+    private final NotificationService notificationService;
 
     public OfficerComplaintService(
             ComplaintRepository complaintRepository,
             UserRepository userRepository,
-            ComplaintActivityService activityService) {
+            ComplaintActivityService activityService,
+            NotificationService notificationService) {
 
         this.complaintRepository = complaintRepository;
         this.userRepository = userRepository;
         this.activityService = activityService;
+        this.notificationService = notificationService;
     }
 
     private User getOfficer(String email) {
@@ -95,6 +99,16 @@ public class OfficerComplaintService {
                 officer,
                 previousStatus,
                 status);
+
+        notificationService.createNotification(
+                savedComplaint.getCitizen(),
+                "STATUS_CHANGED",
+                savedComplaint.getId(),
+                savedComplaint.getDepartment() != null
+                        ? savedComplaint.getDepartment().getName()
+                        : null,
+                status.name()
+        );
 
         return savedComplaint;
     }

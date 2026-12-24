@@ -1,3 +1,4 @@
+
 package com.civicflow.service;
 
 import com.civicflow.entity.Complaint;
@@ -19,17 +20,20 @@ public class ComplaintAssignmentService {
     private final DepartmentRepository departmentRepository;
     private final UserRepository userRepository;
     private final ComplaintActivityService activityService;
+    private final NotificationService notificationService;
 
     public ComplaintAssignmentService(
             ComplaintRepository complaintRepository,
             DepartmentRepository departmentRepository,
             UserRepository userRepository,
-            ComplaintActivityService activityService) {
+            ComplaintActivityService activityService,
+            NotificationService notificationService) {
 
         this.complaintRepository = complaintRepository;
         this.departmentRepository = departmentRepository;
         this.userRepository = userRepository;
         this.activityService = activityService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -78,6 +82,22 @@ public class ComplaintAssignmentService {
                 complaintRepository.save(complaint);
 
         activityService.recordAssignment(savedComplaint, admin);
+
+        notificationService.createNotification(
+                savedComplaint.getCitizen(),
+                "COMPLAINT_ASSIGNED",
+                savedComplaint.getId(),
+                department.getName(),
+                savedComplaint.getStatus().name()
+        );
+
+        notificationService.createNotification(
+                officer,
+                "COMPLAINT_ASSIGNED",
+                savedComplaint.getId(),
+                department.getName(),
+                savedComplaint.getStatus().name()
+        );
 
         return savedComplaint;
     }

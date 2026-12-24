@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import RoleDashboard from './RoleDashboard'
@@ -8,23 +7,14 @@ const API = 'http://localhost:8080'
 
 const words = {
   en: {
-    home: 'Home',
-    features: 'Features',
-    login: 'Login',
-    register: 'Register',
-    getStarted: 'Get Started',
-    tagline: 'SMART CIVIC ISSUE MANAGEMENT PLATFORM',
-    hero1: 'Report Issues.',
-    hero2: 'Track Progress.',
+    home: 'Home', features: 'Features', login: 'Login', register: 'Register',
+    getStarted: 'Get Started', tagline: 'SMART CIVIC ISSUE MANAGEMENT PLATFORM',
+    hero1: 'Report Issues.', hero2: 'Track Progress.',
     hero3: 'Build Better Communities.',
     intro: 'Report civic problems, connect with the right departments and follow every complaint until resolution.',
-    report: 'Report an Issue',
-    dashboard: 'Live Issue Dashboard',
-    total: 'Total Issues',
-    resolved: 'Resolved',
-    pending: 'Pending',
-    recent: 'Recent Complaints',
-    why: 'WHY CIVICFLOW?',
+    report: 'Report an Issue', dashboard: 'Live Issue Dashboard',
+    total: 'Total Issues', resolved: 'Resolved', pending: 'Pending',
+    recent: 'Recent Complaints', why: 'WHY CIVICFLOW?',
     featureHeading: 'From Complaint to Resolution',
     f1: 'Easy Complaint Registration',
     f1d: 'Register civic problems with details and location.',
@@ -32,79 +22,52 @@ const words = {
     f2d: 'Find similar complaints before submitting.',
     f3: 'Department Recommendation',
     f3d: 'Help route complaints to the appropriate department.',
-    welcome: 'Welcome Back',
-    loginHeading: 'Login to CivicFlow',
+    welcome: 'Welcome Back', loginHeading: 'Login to CivicFlow',
     registerHeading: 'Create Your Account',
     loginSub: 'Access your citizen dashboard.',
     registerSub: 'Join CivicFlow and make your community better.',
-    name: 'Full Name',
-    email: 'Email Address',
-    password: 'Password',
-    confirm: 'Confirm Password',
-    loginButton: 'Login',
-    registerButton: 'Create Account',
-    noAccount: "Don't have an account?",
-    hasAccount: 'Already have an account?',
-    back: 'Back to Home',
+    name: 'Full Name', email: 'Email Address', password: 'Password',
+    confirm: 'Confirm Password', loginButton: 'Login',
+    registerButton: 'Create Account', noAccount: "Don't have an account?",
+    hasAccount: 'Already have an account?', back: 'Back to Home',
     dashboardHeading: 'Citizen Dashboard',
     dashboardSub: 'Manage and track your civic complaints.',
-    newComplaint: 'Submit a Complaint',
-    title: 'Complaint Title',
-    description: 'Description',
-    category: 'Category',
-    location: 'Location',
+    newComplaint: 'Submit a Complaint', title: 'Complaint Title',
+    description: 'Description', category: 'Category', location: 'Location',
     mapHelp: 'Search for the problem area, then click the map or drag the pin to its exact location.',
     locationRequired: 'Please select the exact problem location on the map.',
-    choose: 'Choose a category',
-    garbage: 'Garbage / Waste',
-    water: 'Water Supply',
-    waterPollution: 'Water Pollution',
-    electricity: 'Electricity',
-    road: 'Road Damage',
-    streetlight: 'Streetlight',
-    streetlightNotWorking: 'Streetlight Not Working',
-    brokenBench: 'Broken Public Bench',
-    drainage: 'Drainage',
-    other: 'Other',
-    submit: 'Check & Submit Complaint',
-    myComplaints: 'My Complaints',
+    choose: 'Choose a category', garbage: 'Garbage / Waste',
+    water: 'Water Supply', waterPollution: 'Water Pollution',
+    electricity: 'Electricity', road: 'Road Damage',
+    streetlight: 'Streetlight', streetlightNotWorking: 'Streetlight Not Working',
+    brokenBench: 'Broken Public Bench', drainage: 'Drainage', other: 'Other',
+    submit: 'Check & Submit Complaint', myComplaints: 'My Complaints',
     noComplaints: 'You have not submitted any complaints yet.',
-    logout: 'Logout',
-    status: 'Status',
-    submitted: 'Submitted',
-    underReview: 'Under Review',
-    inProgress: 'In Progress',
-    rejected: 'Rejected',
-    duplicate: 'Similar Complaints Found',
+    logout: 'Logout', status: 'Status', submitted: 'Submitted',
+    underReview: 'Under Review', inProgress: 'In Progress',
+    rejected: 'Rejected', duplicate: 'Similar Complaints Found',
     duplicateInfo: 'Some similar complaints already exist. Please review them.',
-    similarity: 'Similarity',
-    submitAnyway: 'Submit Anyway',
-    revise: 'Go Back and Review',
-    success: 'Complaint submitted successfully!',
+    similarity: 'Similarity', submitAnyway: 'Submit Anyway',
+    revise: 'Go Back and Review', success: 'Complaint submitted successfully!',
     passwordMismatch: 'Passwords do not match.',
     passwordLength: 'Password must contain at least 8 characters.',
     genericError: 'Something went wrong. Please try again.',
-    loading: 'Loading...',
-    loadingDashboard: 'Loading dashboard...',
+    loading: 'Loading...', loadingDashboard: 'Loading dashboard...',
     dashboardError: 'Could not load dashboard data.',
     empty: 'No complaints yet.',
     footer: 'Building better communities through accountable civic services.',
-    language: 'Language',
-    resolvedStatus: 'Resolved',
+    language: 'Language', resolvedStatus: 'Resolved',
     evidence: 'Photo / Video Evidence',
     evidenceHelp: 'Attach one photo or video (optional).',
-    chooseFile: 'Choose Photo or Video',
-    removeFile: 'Remove File',
+    chooseFile: 'Choose Photo or Video', removeFile: 'Remove File',
     fileTooLarge: 'Photo must be at most 10 MB or video at most 50 MB.',
     invalidFile: 'Only JPG, PNG, WEBP, MP4 and WEBM files are allowed.',
     evidenceUploadFailed: 'Complaint saved, but evidence upload failed.',
     evidenceUploaded: 'Evidence uploaded successfully.',
     complaintNumber: 'Complaint ID',
     complaintRequired: 'Please complete all complaint fields.',
-    uploadInProgress: 'Uploading evidence...',
-    noEvidence: 'No evidence attached.',
-    voiceInput: 'Speak your complaint',
-    stopRecording: 'Stop recording',
+    uploadInProgress: 'Uploading evidence...', noEvidence: 'No evidence attached.',
+    voiceInput: 'Speak your complaint', stopRecording: 'Stop recording',
     listening: 'Listening... Speak now.',
     voiceUnsupported: 'Voice input is not supported in this browser. Please type your complaint.',
     voicePermission: 'Microphone access was denied. Please allow microphone access or type your complaint.',
@@ -112,93 +75,61 @@ const words = {
   },
 
   mr: {
-    home: 'मुख्यपृष्ठ',
-    features: 'वैशिष्ट्ये',
-    login: 'लॉग इन',
-    register: 'नोंदणी',
-    getStarted: 'सुरू करा',
+    home: 'मुख्यपृष्ठ', features: 'वैशिष्ट्ये', login: 'लॉग इन',
+    register: 'नोंदणी', getStarted: 'सुरू करा',
     tagline: 'स्मार्ट नागरी समस्या व्यवस्थापन प्लॅटफॉर्म',
-    hero1: 'समस्या नोंदवा.',
-    hero2: 'प्रगती पाहा.',
+    hero1: 'समस्या नोंदवा.', hero2: 'प्रगती पाहा.',
     hero3: 'समुदाय सक्षम करा.',
     intro: 'नागरी समस्या नोंदवा आणि निराकरण होईपर्यंत तक्रारीचा मागोवा घ्या.',
-    report: 'तक्रार नोंदवा',
-    dashboard: 'थेट तक्रार डॅशबोर्ड',
-    total: 'एकूण तक्रारी',
-    resolved: 'निराकरण झालेल्या',
-    pending: 'प्रलंबित',
-    recent: 'अलीकडील तक्रारी',
-    why: 'सिविकफ्लो का?',
-    featureHeading: 'तक्रारीपासून निराकरणापर्यंत',
-    f1: 'सोपी तक्रार नोंदणी',
-    f1d: 'नागरी समस्या तपशीलासह नोंदवा.',
-    f2: 'स्मार्ट डुप्लिकेट तपासणी',
-    f2d: 'समान तक्रारी शोधा.',
-    f3: 'विभागाची शिफारस',
-    f3d: 'योग्य विभागाकडे तक्रार पाठवा.',
+    report: 'तक्रार नोंदवा', dashboard: 'थेट तक्रार डॅशबोर्ड',
+    total: 'एकूण तक्रारी', resolved: 'निराकरण झालेल्या',
+    pending: 'प्रलंबित', recent: 'अलीकडील तक्रारी',
+    why: 'सिविकफ्लो का?', featureHeading: 'तक्रारीपासून निराकरणापर्यंत',
+    f1: 'सोपी तक्रार नोंदणी', f1d: 'नागरी समस्या तपशीलासह नोंदवा.',
+    f2: 'स्मार्ट डुप्लिकेट तपासणी', f2d: 'समान तक्रारी शोधा.',
+    f3: 'विभागाची शिफारस', f3d: 'योग्य विभागाकडे तक्रार पाठवा.',
     welcome: 'पुन्हा स्वागत आहे',
     loginHeading: 'सिविकफ्लोमध्ये लॉग इन करा',
     registerHeading: 'तुमचे खाते तयार करा',
     loginSub: 'तुमच्या नागरिक डॅशबोर्डमध्ये प्रवेश करा.',
     registerSub: 'सिविकफ्लोमध्ये सहभागी व्हा.',
-    name: 'पूर्ण नाव',
-    email: 'ईमेल पत्ता',
-    password: 'पासवर्ड',
-    confirm: 'पासवर्ड पुन्हा टाका',
-    loginButton: 'लॉग इन',
-    registerButton: 'खाते तयार करा',
-    noAccount: 'खाते नाही?',
-    hasAccount: 'आधीच खाते आहे?',
-    back: 'मुख्यपृष्ठावर परत',
+    name: 'पूर्ण नाव', email: 'ईमेल पत्ता', password: 'पासवर्ड',
+    confirm: 'पासवर्ड पुन्हा टाका', loginButton: 'लॉग इन',
+    registerButton: 'खाते तयार करा', noAccount: 'खाते नाही?',
+    hasAccount: 'आधीच खाते आहे?', back: 'मुख्यपृष्ठावर परत',
     dashboardHeading: 'नागरिक डॅशबोर्ड',
     dashboardSub: 'तुमच्या नागरी तक्रारी व्यवस्थापित करा.',
-    newComplaint: 'नवीन तक्रार नोंदवा',
-    title: 'तक्रारीचे शीर्षक',
-    description: 'समस्येचे वर्णन',
-    category: 'तक्रारीचा प्रकार',
+    newComplaint: 'नवीन तक्रार नोंदवा', title: 'तक्रारीचे शीर्षक',
+    description: 'समस्येचे वर्णन', category: 'तक्रारीचा प्रकार',
     location: 'ठिकाण',
     mapHelp: 'समस्येचे ठिकाण शोधा. नकाशावर क्लिक करून किंवा पिन हलवून अचूक जागा निवडा.',
     locationRequired: 'कृपया नकाशावर समस्येचे अचूक ठिकाण निवडा.',
-    choose: 'प्रकार निवडा',
-    garbage: 'कचरा / स्वच्छता',
-    water: 'पाणीपुरवठा',
-    waterPollution: 'जलप्रदूषण',
-    electricity: 'वीजपुरवठा',
-    road: 'रस्त्यांची दुरवस्था',
-    streetlight: 'पथदिवे',
-    streetlightNotWorking: 'पथदिवा बंद आहे',
-    brokenBench: 'तुटलेले सार्वजनिक बाक',
-    drainage: 'गटार व्यवस्था',
-    other: 'इतर',
-    submit: 'तपासा आणि तक्रार नोंदवा',
+    choose: 'प्रकार निवडा', garbage: 'कचरा / स्वच्छता',
+    water: 'पाणीपुरवठा', waterPollution: 'जलप्रदूषण',
+    electricity: 'वीजपुरवठा', road: 'रस्त्यांची दुरवस्था',
+    streetlight: 'पथदिवे', streetlightNotWorking: 'पथदिवा बंद आहे',
+    brokenBench: 'तुटलेले सार्वजनिक बाक', drainage: 'गटार व्यवस्था',
+    other: 'इतर', submit: 'तपासा आणि तक्रार नोंदवा',
     myComplaints: 'माझ्या तक्रारी',
     noComplaints: 'अद्याप तक्रारी नोंदवलेल्या नाहीत.',
-    logout: 'लॉग आउट',
-    status: 'स्थिती',
-    submitted: 'नोंदवलेली',
-    underReview: 'तपासणी सुरू',
-    inProgress: 'काम सुरू',
-    rejected: 'नाकारलेली',
-    duplicate: 'समान तक्रारी आढळल्या',
+    logout: 'लॉग आउट', status: 'स्थिती', submitted: 'नोंदवलेली',
+    underReview: 'तपासणी सुरू', inProgress: 'काम सुरू',
+    rejected: 'नाकारलेली', duplicate: 'समान तक्रारी आढळल्या',
     duplicateInfo: 'यासारख्या तक्रारी आधीच नोंदवल्या आहेत.',
-    similarity: 'साम्य',
-    submitAnyway: 'तरीही तक्रार नोंदवा',
+    similarity: 'साम्य', submitAnyway: 'तरीही तक्रार नोंदवा',
     revise: 'परत जाऊन तपासा',
     success: 'तक्रार यशस्वीरित्या नोंदवली!',
     passwordMismatch: 'दोन्ही पासवर्ड जुळत नाहीत.',
     passwordLength: 'पासवर्ड किमान ८ अक्षरांचा असावा.',
     genericError: 'काहीतरी चूक झाली. पुन्हा प्रयत्न करा.',
-    loading: 'लोड होत आहे...',
-    loadingDashboard: 'डॅशबोर्ड लोड होत आहे...',
+    loading: 'लोड होत आहे...', loadingDashboard: 'डॅशबोर्ड लोड होत आहे...',
     dashboardError: 'डॅशबोर्ड माहिती उपलब्ध नाही.',
     empty: 'अद्याप तक्रारी नाहीत.',
     footer: 'जबाबदार नागरी सेवांमधून सक्षम समुदाय घडवूया.',
-    language: 'भाषा',
-    resolvedStatus: 'निराकरण झाले',
+    language: 'भाषा', resolvedStatus: 'निराकरण झाले',
     evidence: 'फोटो / व्हिडिओ पुरावा',
     evidenceHelp: 'नागरी समस्येचा फोटो किंवा व्हिडिओ जोडा.',
-    chooseFile: 'फोटो किंवा व्हिडिओ निवडा',
-    removeFile: 'फाइल काढा',
+    chooseFile: 'फोटो किंवा व्हिडिओ निवडा', removeFile: 'फाइल काढा',
     fileTooLarge: 'फोटो कमाल १० MB आणि व्हिडिओ कमाल ५० MB असावा.',
     invalidFile: 'फक्त JPG, PNG, WEBP, MP4 आणि WEBM फाइल स्वीकारल्या जातात.',
     evidenceUploadFailed: 'तक्रार नोंदवली, पण पुरावा अपलोड झाला नाही.',
@@ -207,8 +138,7 @@ const words = {
     complaintRequired: 'कृपया तक्रारीची सर्व माहिती भरा.',
     uploadInProgress: 'पुरावा अपलोड होत आहे...',
     noEvidence: 'पुरावा जोडलेला नाही.',
-    voiceInput: 'तुमची तक्रार बोला',
-    stopRecording: 'रेकॉर्डिंग थांबवा',
+    voiceInput: 'तुमची तक्रार बोला', stopRecording: 'रेकॉर्डिंग थांबवा',
     listening: 'ऐकत आहे... आता बोला.',
     voiceUnsupported: 'या ब्राउझरमध्ये आवाजाद्वारे मजकूर उपलब्ध नाही. कृपया तक्रार टाइप करा.',
     voicePermission: 'मायक्रोफोनची परवानगी नाकारली आहे. परवानगी द्या किंवा तक्रार टाइप करा.',
@@ -216,93 +146,62 @@ const words = {
   },
 
   hi: {
-    home: 'होम',
-    features: 'विशेषताएँ',
-    login: 'लॉग इन',
-    register: 'रजिस्टर',
-    getStarted: 'शुरू करें',
+    home: 'होम', features: 'विशेषताएँ', login: 'लॉग इन',
+    register: 'रजिस्टर', getStarted: 'शुरू करें',
     tagline: 'स्मार्ट नागरिक समस्या प्रबंधन प्लेटफ़ॉर्म',
-    hero1: 'समस्याएँ दर्ज करें.',
-    hero2: 'प्रगति देखें.',
+    hero1: 'समस्याएँ दर्ज करें.', hero2: 'प्रगति देखें.',
     hero3: 'समुदाय बेहतर बनाएँ.',
     intro: 'नागरिक समस्याएँ दर्ज करें और समाधान होने तक शिकायत ट्रैक करें।',
-    report: 'शिकायत दर्ज करें',
-    dashboard: 'लाइव शिकायत डैशबोर्ड',
-    total: 'कुल शिकायतें',
-    resolved: 'हल हुईं',
-    pending: 'लंबित',
-    recent: 'हाल की शिकायतें',
-    why: 'सिविकफ्लो क्यों?',
+    report: 'शिकायत दर्ज करें', dashboard: 'लाइव शिकायत डैशबोर्ड',
+    total: 'कुल शिकायतें', resolved: 'हल हुईं', pending: 'लंबित',
+    recent: 'हाल की शिकायतें', why: 'सिविकफ्लो क्यों?',
     featureHeading: 'शिकायत से समाधान तक',
-    f1: 'आसान शिकायत पंजीकरण',
-    f1d: 'नागरिक समस्याएँ दर्ज करें।',
-    f2: 'स्मार्ट डुप्लिकेट जाँच',
-    f2d: 'समान शिकायतें खोजें।',
-    f3: 'विभाग की सिफारिश',
-    f3d: 'शिकायत सही विभाग तक पहुँचाएँ।',
+    f1: 'आसान शिकायत पंजीकरण', f1d: 'नागरिक समस्याएँ दर्ज करें।',
+    f2: 'स्मार्ट डुप्लिकेट जाँच', f2d: 'समान शिकायतें खोजें।',
+    f3: 'विभाग की सिफारिश', f3d: 'शिकायत सही विभाग तक पहुँचाएँ।',
     welcome: 'वापस स्वागत है',
     loginHeading: 'सिविकफ्लो में लॉग इन करें',
     registerHeading: 'अपना खाता बनाएँ',
     loginSub: 'अपने नागरिक डैशबोर्ड तक पहुँचें।',
     registerSub: 'सिविकफ्लो से जुड़ें।',
-    name: 'पूरा नाम',
-    email: 'ईमेल पता',
-    password: 'पासवर्ड',
-    confirm: 'पासवर्ड दोबारा लिखें',
-    loginButton: 'लॉग इन',
-    registerButton: 'खाता बनाएँ',
-    noAccount: 'खाता नहीं है?',
-    hasAccount: 'पहले से खाता है?',
-    back: 'होम पर वापस जाएँ',
+    name: 'पूरा नाम', email: 'ईमेल पता', password: 'पासवर्ड',
+    confirm: 'पासवर्ड दोबारा लिखें', loginButton: 'लॉग इन',
+    registerButton: 'खाता बनाएँ', noAccount: 'खाता नहीं है?',
+    hasAccount: 'पहले से खाता है?', back: 'होम पर वापस जाएँ',
     dashboardHeading: 'नागरिक डैशबोर्ड',
     dashboardSub: 'अपनी नागरिक शिकायतों को ट्रैक करें।',
-    newComplaint: 'नई शिकायत दर्ज करें',
-    title: 'शिकायत का शीर्षक',
-    description: 'समस्या का विवरण',
-    category: 'श्रेणी',
+    newComplaint: 'नई शिकायत दर्ज करें', title: 'शिकायत का शीर्षक',
+    description: 'समस्या का विवरण', category: 'श्रेणी',
     location: 'स्थान',
     mapHelp: 'समस्या का स्थान खोजें। फिर नक्शे पर क्लिक करके या पिन खिसकाकर सही जगह चुनें।',
     locationRequired: 'कृपया नक्शे पर समस्या का सही स्थान चुनें।',
-    choose: 'श्रेणी चुनें',
-    garbage: 'कचरा / सफाई',
-    water: 'जल आपूर्ति',
-    waterPollution: 'जल प्रदूषण',
-    electricity: 'बिजली',
-    road: 'सड़क की समस्या',
+    choose: 'श्रेणी चुनें', garbage: 'कचरा / सफाई',
+    water: 'जल आपूर्ति', waterPollution: 'जल प्रदूषण',
+    electricity: 'बिजली', road: 'सड़क की समस्या',
     streetlight: 'स्ट्रीटलाइट',
     streetlightNotWorking: 'स्ट्रीट लाइट काम नहीं कर रही है',
-    brokenBench: 'टूटी हुई सार्वजनिक बेंच',
-    drainage: 'जल निकासी',
-    other: 'अन्य',
-    submit: 'जाँचें और शिकायत दर्ज करें',
+    brokenBench: 'टूटी हुई सार्वजनिक बेंच', drainage: 'जल निकासी',
+    other: 'अन्य', submit: 'जाँचें और शिकायत दर्ज करें',
     myComplaints: 'मेरी शिकायतें',
     noComplaints: 'अभी तक कोई शिकायत दर्ज नहीं हुई।',
-    logout: 'लॉग आउट',
-    status: 'स्थिति',
-    submitted: 'दर्ज',
-    underReview: 'समीक्षाधीन',
-    inProgress: 'कार्य प्रगति पर',
-    rejected: 'अस्वीकृत',
-    duplicate: 'समान शिकायतें मिलीं',
+    logout: 'लॉग आउट', status: 'स्थिति', submitted: 'दर्ज',
+    underReview: 'समीक्षाधीन', inProgress: 'कार्य प्रगति पर',
+    rejected: 'अस्वीकृत', duplicate: 'समान शिकायतें मिलीं',
     duplicateInfo: 'ऐसी शिकायतें पहले से दर्ज हैं।',
-    similarity: 'समानता',
-    submitAnyway: 'फिर भी दर्ज करें',
+    similarity: 'समानता', submitAnyway: 'फिर भी दर्ज करें',
     revise: 'वापस जाकर जाँचें',
     success: 'शिकायत सफलतापूर्वक दर्ज हुई!',
     passwordMismatch: 'दोनों पासवर्ड मेल नहीं खाते।',
     passwordLength: 'पासवर्ड कम से कम ८ अक्षरों का होना चाहिए।',
     genericError: 'कुछ गलत हुआ। फिर प्रयास करें।',
-    loading: 'लोड हो रहा है...',
-    loadingDashboard: 'डैशबोर्ड लोड हो रहा है...',
-    dashboardError: 'डैशबोर्ड डेटा उपलब्ध नहीं है।',
+    loading: 'लोड हो रहा है...', loadingDashboard: 'डैशबोर्ड लोड हो रहा है...',
+    dashboardError: 'डैशबोर्ड डेटा उपलब्ध नहीं है.',
     empty: 'अभी कोई शिकायत नहीं है।',
     footer: 'जवाबदेह नागरिक सेवाओं से बेहतर समुदाय बनाएँ।',
-    language: 'भाषा',
-    resolvedStatus: 'हल हो गया',
+    language: 'भाषा', resolvedStatus: 'हल हो गया',
     evidence: 'फोटो / वीडियो प्रमाण',
     evidenceHelp: 'नागरिक समस्या दिखाने वाला फोटो या वीडियो जोड़ें।',
-    chooseFile: 'फोटो या वीडियो चुनें',
-    removeFile: 'फ़ाइल हटाएँ',
+    chooseFile: 'फोटो या वीडियो चुनें', removeFile: 'फ़ाइल हटाएँ',
     fileTooLarge: 'फोटो अधिकतम १० MB और वीडियो अधिकतम ५० MB होना चाहिए।',
     invalidFile: 'केवल JPG, PNG, WEBP, MP4 और WEBM फ़ाइलें स्वीकार की जाती हैं।',
     evidenceUploadFailed: 'शिकायत दर्ज हुई, लेकिन प्रमाण अपलोड नहीं हुआ।',
@@ -311,12 +210,44 @@ const words = {
     complaintRequired: 'कृपया शिकायत की सभी जानकारी भरें।',
     uploadInProgress: 'प्रमाण अपलोड हो रहा है...',
     noEvidence: 'कोई प्रमाण संलग्न नहीं है।',
-    voiceInput: 'अपनी शिकायत बोलें',
-    stopRecording: 'रिकॉर्डिंग रोकें',
+    voiceInput: 'अपनी शिकायत बोलें', stopRecording: 'रिकॉर्डिंग रोकें',
     listening: 'सुन रहा है... अब बोलें।',
     voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। कृपया शिकायत टाइप करें।',
     voicePermission: 'माइक्रोफ़ोन की अनुमति नहीं मिली। अनुमति दें या शिकायत टाइप करें।',
     voiceError: 'वॉइस इनपुट शुरू नहीं हो सका। फिर कोशिश करें या शिकायत टाइप करें।'
+  }
+}
+
+const notificationWords = {
+  en: {
+    title: 'Notifications',
+    markAll: 'Mark all as read',
+    empty: 'You have no notifications yet.',
+    submitted: 'Your complaint #{id} was submitted successfully.',
+    assigned: 'Your complaint #{id} was assigned to {department}.',
+    statusChanged: 'The status of complaint #{id} changed to {status}.',
+    new: 'New',
+    complaint: 'Complaint'
+  },
+  mr: {
+    title: 'सूचना',
+    markAll: 'सर्व वाचलेल्या म्हणून चिन्हांकित करा',
+    empty: 'अद्याप कोणत्याही सूचना नाहीत.',
+    submitted: 'तुमची तक्रार #{id} यशस्वीरित्या नोंदवली गेली.',
+    assigned: 'तुमची तक्रार #{id} {department} विभागाकडे सोपवली आहे.',
+    statusChanged: 'तक्रार #{id} ची स्थिती {status} अशी बदलली आहे.',
+    new: 'नवीन',
+    complaint: 'तक्रार'
+  },
+  hi: {
+    title: 'सूचनाएँ',
+    markAll: 'सभी को पढ़ा हुआ चिह्नित करें',
+    empty: 'अभी कोई सूचना नहीं है।',
+    submitted: 'आपकी शिकायत #{id} सफलतापूर्वक दर्ज की गई।',
+    assigned: 'आपकी शिकायत #{id} {department} विभाग को सौंपी गई।',
+    statusChanged: 'शिकायत #{id} की स्थिति बदलकर {status} हो गई है।',
+    new: 'नई',
+    complaint: 'शिकायत'
   }
 }
 
@@ -329,20 +260,20 @@ const emptyComplaint = {
 
 function createComplaintTitle(transcript) {
   const cleaned = transcript
-    .replace(/^[\\s.,!?;:]+|[\\s.,!?;:]+$/g, '')
-    .replace(/^(there is|there are|i want to report|i would like to report|please help with|the problem is)\\s+/i, '')
-    .split(/[.!?।॥\\n]/)[0]
+    .replace(/^[\s.,!?;:]+|[\s.,!?;:]+$/g, '')
+    .replace(/^(there is|there are|i want to report|i would like to report|please help with|the problem is)\s+/i, '')
+    .split(/[.!?।॥\n]/)[0]
     .trim()
 
   if (!cleaned) return ''
 
-  const words = cleaned.split(/\\s+/)
-  let title = words.length > 10
-    ? `${words.slice(0, 10).join(' ')}…`
+  const parts = cleaned.split(/\s+/)
+  let title = parts.length > 10
+    ? `${parts.slice(0, 10).join(' ')}…`
     : cleaned
 
   if (title.length > 75) {
-    title = `${title.slice(0, 72).replace(/\\s+\\S*$/, '').trim()}…`
+    title = `${title.slice(0, 72).replace(/\s+\S*$/, '').trim()}…`
   }
 
   return title.charAt(0).toLocaleUpperCase() + title.slice(1)
@@ -350,7 +281,6 @@ function createComplaintTitle(transcript) {
 
 function App() {
   const [page, setPage] = useState(window.location.pathname)
-
   const [language, setLanguage] = useState(
     localStorage.getItem('civicflow-language') || 'en'
   )
@@ -359,6 +289,9 @@ function App() {
   const [accountLoading, setAccountLoading] = useState(true)
   const [dashboard, setDashboard] = useState(null)
   const [myComplaints, setMyComplaints] = useState([])
+  const [notifications, setNotifications] = useState([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
 
   const [form, setForm] = useState({
     fullName: '',
@@ -385,6 +318,27 @@ function App() {
   const evidenceInputRef = useRef(null)
 
   const t = words[language] || words.en
+  const nt = notificationWords[language] || notificationWords.en
+
+  function getNotificationText(item) {
+    if (item.type === 'COMPLAINT_SUBMITTED') {
+      return nt.submitted.replace('{id}', item.complaintId)
+    }
+
+    if (item.type === 'COMPLAINT_ASSIGNED') {
+      return nt.assigned
+        .replace('{id}', item.complaintId)
+        .replace('{department}', item.departmentName || nt.complaint)
+    }
+
+    if (item.type === 'STATUS_CHANGED') {
+      return nt.statusChanged
+        .replace('{id}', item.complaintId)
+        .replace('{status}', statusLabel(item.complaintStatus))
+    }
+
+    return `${nt.complaint} #${item.complaintId}`
+  }
 
   useEffect(() => {
     return () => {
@@ -423,10 +377,7 @@ function App() {
     }
 
     window.addEventListener('popstate', onPopState)
-
-    return () => {
-      window.removeEventListener('popstate', onPopState)
-    }
+    return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
   async function api(path, options = {}) {
@@ -444,7 +395,6 @@ function App() {
     })
 
     let data = null
-
     try {
       data = await response.json()
     } catch {
@@ -457,10 +407,7 @@ function App() {
   async function loadDashboard() {
     try {
       const { response, data } = await api('/api/public/dashboard')
-
-      if (response.ok) {
-        setDashboard(data)
-      }
+      if (response.ok) setDashboard(data)
     } catch (e) {
       console.error('Dashboard:', e)
     }
@@ -469,12 +416,56 @@ function App() {
   async function loadMyComplaints() {
     try {
       const { response, data } = await api('/api/citizen/complaints')
-
       if (response.ok && Array.isArray(data)) {
         setMyComplaints(data)
       }
     } catch (e) {
       console.error('Complaints:', e)
+    }
+  }
+
+  async function loadNotifications() {
+    try {
+      const [list, count] = await Promise.all([
+        api('/api/notifications'),
+        api('/api/notifications/unread-count')
+      ])
+
+      if (list.response.ok && Array.isArray(list.data)) {
+        setNotifications(list.data)
+      }
+
+      if (count.response.ok) {
+        setUnreadCount(Number(count.data) || 0)
+      }
+    } catch (error) {
+      console.error('Could not load notifications:', error)
+    }
+  }
+
+  async function markNotificationRead(id) {
+    try {
+      const { response } = await api(
+        `/api/notifications/${id}/read`,
+        { method: 'PATCH' }
+      )
+
+      if (response.ok) await loadNotifications()
+    } catch (error) {
+      console.error('Could not mark notification as read:', error)
+    }
+  }
+
+  async function markAllNotificationsRead() {
+    try {
+      const { response } = await api(
+        '/api/notifications/read-all',
+        { method: 'PATCH' }
+      )
+
+      if (response.ok) await loadNotifications()
+    } catch (error) {
+      console.error('Could not mark notifications as read:', error)
     }
   }
 
@@ -491,12 +482,11 @@ function App() {
           if (data.role === 'CITIZEN') {
             const complaints = await api('/api/citizen/complaints')
 
-            if (
-              complaints.response.ok &&
-              Array.isArray(complaints.data)
-            ) {
+            if (complaints.response.ok && Array.isArray(complaints.data)) {
               setMyComplaints(complaints.data)
             }
+
+            await loadNotifications()
           }
 
           if (
@@ -552,9 +542,7 @@ function App() {
         })
 
         if (!registration.response.ok) {
-          throw new Error(
-            registration.data?.message || t.genericError
-          )
+          throw new Error(registration.data?.message || t.genericError)
         }
       }
 
@@ -574,6 +562,7 @@ function App() {
 
       if (login.data.role === 'CITIZEN') {
         await loadMyComplaints()
+        await loadNotifications()
       }
 
       navigate('/dashboard')
@@ -593,6 +582,9 @@ function App() {
 
     setUser(null)
     setMyComplaints([])
+    setNotifications([])
+    setUnreadCount(0)
+    setNotificationsOpen(false)
     navigate('/')
   }
 
@@ -605,11 +597,8 @@ function App() {
     }
 
     const allowedTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'video/mp4',
-      'video/webm'
+      'image/jpeg', 'image/png', 'image/webp',
+      'video/mp4', 'video/webm'
     ]
 
     if (!allowedTypes.includes(file.type)) {
@@ -637,7 +626,6 @@ function App() {
 
   function removeEvidence() {
     setEvidenceFile(null)
-
     if (evidenceInputRef.current) {
       evidenceInputRef.current.value = ''
     }
@@ -695,9 +683,15 @@ function App() {
       }
 
       recognition.onerror = event => {
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        if (
+          event.error === 'not-allowed' ||
+          event.error === 'service-not-allowed'
+        ) {
           setVoiceError(t.voicePermission)
-        } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        } else if (
+          event.error !== 'no-speech' &&
+          event.error !== 'aborted'
+        ) {
           setVoiceError(t.voiceError)
         }
       }
@@ -718,9 +712,7 @@ function App() {
   }
 
   async function uploadEvidence(complaintId) {
-    if (!evidenceFile) {
-      return { success: true }
-    }
+    if (!evidenceFile) return { success: true }
 
     const uploadData = new FormData()
     uploadData.append('file', evidenceFile)
@@ -728,10 +720,7 @@ function App() {
     try {
       const upload = await api(
         `/api/complaints/${complaintId}/evidence`,
-        {
-          method: 'POST',
-          body: uploadData
-        }
+        { method: 'POST', body: uploadData }
       )
 
       return {
@@ -740,10 +729,7 @@ function App() {
       }
     } catch (e) {
       console.error('Evidence upload:', e)
-
-      return {
-        success: false
-      }
+      return { success: false }
     }
   }
 
@@ -752,10 +738,7 @@ function App() {
       '/api/citizen/complaints',
       {
         method: 'POST',
-        body: JSON.stringify({
-          ...payload,
-          allowSimilar
-        })
+        body: JSON.stringify({ ...payload, allowSimilar })
       }
     )
 
@@ -770,7 +753,7 @@ function App() {
     }
 
     const complaintId = data?.id
-    let finalMessage = `${t.success}`
+    let finalMessage = t.success
 
     if (complaintId) {
       finalMessage += ` ${t.complaintNumber}: #${complaintId}.`
@@ -778,12 +761,9 @@ function App() {
 
     if (evidenceFile && complaintId) {
       const upload = await uploadEvidence(complaintId)
-
-      if (upload.success) {
-        finalMessage += ` ${t.evidenceUploaded}`
-      } else {
-        finalMessage += ` ${t.evidenceUploadFailed}`
-      }
+      finalMessage += upload.success
+        ? ` ${t.evidenceUploaded}`
+        : ` ${t.evidenceUploadFailed}`
     }
 
     setComplaint(emptyComplaint)
@@ -800,6 +780,7 @@ function App() {
     setMessage(finalMessage)
 
     await loadMyComplaints()
+    await loadNotifications()
     await loadDashboard()
   }
 
@@ -852,10 +833,7 @@ function App() {
         throw new Error(data?.message || t.genericError)
       }
 
-      if (
-        data?.possibleDuplicatesFound &&
-        data.matches?.length
-      ) {
+      if (data?.possibleDuplicatesFound && data.matches?.length) {
         setDuplicates(data.matches)
         setShowDuplicates(true)
       } else {
@@ -927,37 +905,25 @@ function App() {
   function statusClass(status) {
     if (status === 'RESOLVED') return 'resolved'
 
-    if (
-      status === 'IN_PROGRESS' ||
-      status === 'UNDER_REVIEW'
-    ) {
+    if (status === 'IN_PROGRESS' || status === 'UNDER_REVIEW') {
       return 'progress'
     }
 
     if (status === 'REJECTED') return 'rejected'
-
     return 'pending'
   }
 
   function Header() {
     return (
       <header className="navbar">
-        <button
-          className="logo"
-          onClick={() => navigate('/')}
-        >
+        <button className="logo" onClick={() => navigate('/')}>
           <span className="logo-icon">C</span>
           CivicFlow
         </button>
 
         <nav className="nav-links">
-          <button onClick={() => navigate('/')}>
-            {t.home}
-          </button>
-
-          {page === '/' && (
-            <a href="#features">{t.features}</a>
-          )}
+          <button onClick={() => navigate('/')}>{t.home}</button>
+          {page === '/' && <a href="#features">{t.features}</a>}
         </nav>
 
         <div className="nav-actions">
@@ -973,14 +939,91 @@ function App() {
 
           {user ? (
             <>
-              <span className="user-name">
-                {user.fullName}
-              </span>
+              <span className="user-name">{user.fullName}</span>
 
-              <button
-                className="login-btn"
-                onClick={logout}
-              >
+              {user.role === 'CITIZEN' && (
+                <div className="notification-area">
+                  <button
+                    type="button"
+                    className="notification-bell"
+                    aria-label={nt.title}
+                    aria-expanded={notificationsOpen}
+                    onClick={() => {
+                      const opening = !notificationsOpen
+                      setNotificationsOpen(opening)
+                      if (opening) loadNotifications()
+                    }}
+                  >
+                    <span aria-hidden="true">🔔</span>
+
+                    {unreadCount > 0 && (
+                      <span className="notification-count">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </button>
+
+                  {notificationsOpen && (
+                    <div className="notification-panel">
+                      <div className="notification-panel-header">
+                        <strong>{nt.title}</strong>
+
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            className="mark-all-button"
+                            onClick={markAllNotificationsRead}
+                          >
+                            {nt.markAll}
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="notification-list">
+                        {notifications.length === 0 ? (
+                          <p className="notification-empty">{nt.empty}</p>
+                        ) : (
+                          notifications.map(item => (
+                            <button
+                              type="button"
+                              key={item.id}
+                              className={`notification-item ${
+                                item.read ? 'is-read' : 'is-unread'
+                              }`}
+                              onClick={() => {
+                                if (!item.read) {
+                                  markNotificationRead(item.id)
+                                }
+                              }}
+                            >
+                              <span className="notification-item-icon">
+                                📋
+                              </span>
+
+                              <span className="notification-item-content">
+                                <strong>{getNotificationText(item)}</strong>
+                                <small>
+                                  {item.createdAt
+                                    ? new Date(item.createdAt).toLocaleString()
+                                    : ''}
+                                </small>
+                              </span>
+
+                              {!item.read && (
+                                <span className="notification-new">
+                                  {nt.new}
+                                </span>
+                              )}
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <button className="login-btn" onClick={logout}>
                 {t.logout}
               </button>
             </>
@@ -1007,11 +1050,7 @@ function App() {
   }
 
   if (accountLoading) {
-    return (
-      <div className="loading-screen">
-        CivicFlow · {t.loading}
-      </div>
-    )
+    return <div className="loading-screen">CivicFlow · {t.loading}</div>
   }
 
   if (page === '/login' || page === '/register') {
@@ -1024,13 +1063,11 @@ function App() {
         <main className="auth-page">
           <div className="auth-decoration">
             <span className="tagline">{t.tagline}</span>
-
             <h1>
               {t.hero1}<br />
               {t.hero2}<br />
               <span>{t.hero3}</span>
             </h1>
-
             <p>{t.intro}</p>
 
             <div className="auth-benefits">
@@ -1041,46 +1078,30 @@ function App() {
           </div>
 
           <div className="auth-card">
-            <button
-              className="back-link"
-              onClick={() => navigate('/')}
-            >
+            <button className="back-link" onClick={() => navigate('/')}>
               ← {t.back}
             </button>
 
             <div className="auth-card-heading">
               <span className="auth-icon">C</span>
               <p>{t.welcome}</p>
-
               <h2>
-                {registering
-                  ? t.registerHeading
-                  : t.loginHeading}
+                {registering ? t.registerHeading : t.loginHeading}
               </h2>
-
               <span>
-                {registering
-                  ? t.registerSub
-                  : t.loginSub}
+                {registering ? t.registerSub : t.loginSub}
               </span>
             </div>
 
-            <form
-              className="auth-form"
-              onSubmit={handleAuth}
-            >
+            <form className="auth-form" onSubmit={handleAuth}>
               {registering && (
                 <>
                   <label>{t.name}</label>
-
                   <input
                     type="text"
                     value={form.fullName}
                     onChange={e =>
-                      setForm({
-                        ...form,
-                        fullName: e.target.value
-                      })
+                      setForm({ ...form, fullName: e.target.value })
                     }
                     placeholder={t.name}
                     required
@@ -1089,32 +1110,24 @@ function App() {
               )}
 
               <label>{t.email}</label>
-
               <input
                 type="email"
                 value={form.email}
                 onChange={e =>
-                  setForm({
-                    ...form,
-                    email: e.target.value
-                  })
+                  setForm({ ...form, email: e.target.value })
                 }
                 placeholder="example@email.com"
                 required
               />
 
               <label>{t.password}</label>
-
               <input
                 type="password"
                 minLength={8}
                 maxLength={72}
                 value={form.password}
                 onChange={e =>
-                  setForm({
-                    ...form,
-                    password: e.target.value
-                  })
+                  setForm({ ...form, password: e.target.value })
                 }
                 placeholder="••••••••"
                 required
@@ -1123,15 +1136,11 @@ function App() {
               {registering && (
                 <>
                   <label>{t.confirm}</label>
-
                   <input
                     type="password"
                     value={form.confirmPassword}
                     onChange={e =>
-                      setForm({
-                        ...form,
-                        confirmPassword: e.target.value
-                      })
+                      setForm({ ...form, confirmPassword: e.target.value })
                     }
                     placeholder="••••••••"
                     required
@@ -1139,14 +1148,9 @@ function App() {
                 </>
               )}
 
-              {error && (
-                <p className="error-message">{error}</p>
-              )}
+              {error && <p className="error-message">{error}</p>}
 
-              <button
-                className="primary-btn auth-submit"
-                disabled={busy}
-              >
+              <button className="primary-btn auth-submit" disabled={busy}>
                 {busy
                   ? t.loading
                   : registering
@@ -1156,15 +1160,10 @@ function App() {
             </form>
 
             <div className="auth-switch">
-              {registering
-                ? t.hasAccount
-                : t.noAccount}
-
+              {registering ? t.hasAccount : t.noAccount}
               <button
                 onClick={() =>
-                  navigate(
-                    registering ? '/login' : '/register'
-                  )
+                  navigate(registering ? '/login' : '/register')
                 }
               >
                 {registering ? t.login : t.register}
@@ -1186,10 +1185,8 @@ function App() {
       return (
         <div className="app">
           <Header />
-
           <div className="access-message">
             <h2>Please log in to continue.</h2>
-
             <button
               className="primary-btn"
               onClick={() => navigate('/login')}
@@ -1201,10 +1198,7 @@ function App() {
       )
     }
 
-    if (
-      user.role === 'ADMIN' ||
-      user.role === 'OFFICER'
-    ) {
+    if (user.role === 'ADMIN' || user.role === 'OFFICER') {
       return (
         <RoleDashboard
           user={user}
@@ -1221,10 +1215,7 @@ function App() {
 
         <main className="citizen-dashboard">
           <div className="dashboard-welcome">
-            <span className="tagline">
-              {t.dashboardHeading}
-            </span>
-
+            <span className="tagline">{t.dashboardHeading}</span>
             <h1>Hello, {user.fullName}!</h1>
             <p>{t.dashboardSub}</p>
           </div>
@@ -1233,26 +1224,18 @@ function App() {
             <section className="complaint-panel">
               <h2>{t.newComplaint}</h2>
 
-              <form
-                className="complaint-form"
-                onSubmit={submitComplaint}
-              >
+              <form className="complaint-form" onSubmit={submitComplaint}>
                 <label>{t.title}</label>
-
                 <input
                   value={complaint.title}
                   maxLength={150}
                   onChange={e =>
-                    setComplaint({
-                      ...complaint,
-                      title: e.target.value
-                    })
+                    setComplaint({ ...complaint, title: e.target.value })
                   }
                   required
                 />
 
                 <label>{t.description}</label>
-
                 <textarea
                   rows={5}
                   maxLength={2000}
@@ -1269,12 +1252,19 @@ function App() {
                 <div className="voice-input-controls">
                   <button
                     type="button"
-                    className={isListening ? 'secondary-btn voice-recording' : 'secondary-btn'}
+                    className={
+                      isListening
+                        ? 'secondary-btn voice-recording'
+                        : 'secondary-btn'
+                    }
                     onClick={toggleVoiceInput}
                     disabled={busy}
                   >
-                    {isListening ? `● ${t.stopRecording}` : `🎙️ ${t.voiceInput}`}
+                    {isListening
+                      ? `● ${t.stopRecording}`
+                      : `🎙️ ${t.voiceInput}`}
                   </button>
+
                   {isListening && (
                     <span className="evidence-help" role="status">
                       {t.listening}
@@ -1289,33 +1279,24 @@ function App() {
                 )}
 
                 <label>{t.category}</label>
-
                 <select
                   value={complaint.category}
                   onChange={e =>
-                    setComplaint({
-                      ...complaint,
-                      category: e.target.value
-                    })
+                    setComplaint({ ...complaint, category: e.target.value })
                   }
                   required
                 >
                   <option value="">{t.choose}</option>
                   <option value="GARBAGE">{t.garbage}</option>
                   <option value="WATER">{t.water}</option>
-                  <option value="WATER_POLLUTION">
-                    {t.waterPollution}
-                  </option>
+                  <option value="WATER_POLLUTION">{t.waterPollution}</option>
                   <option value="ROAD">{t.road}</option>
-                  <option value="STREETLIGHT">
-                    {t.streetlight}
-                  </option>
+                  <option value="STREETLIGHT">{t.streetlight}</option>
                   <option value="DRAINAGE">{t.drainage}</option>
                   <option value="OTHER">{t.other}</option>
                 </select>
 
                 <label>{t.location}</label>
-
                 <input
                   value={complaint.location}
                   maxLength={255}
@@ -1330,10 +1311,15 @@ function App() {
                 />
 
                 <p className="evidence-help">{t.mapHelp}</p>
+
                 <LocationPicker
                   value={selectedLocation}
                   onChange={location => {
-                    setSelectedLocation({ lat: location.lat, lng: location.lng })
+                    setSelectedLocation({
+                      lat: location.lat,
+                      lng: location.lng
+                    })
+
                     if (location.address) {
                       setComplaint(current => ({
                         ...current,
@@ -1344,10 +1330,7 @@ function App() {
                 />
 
                 <label>{t.evidence}</label>
-
-                <p className="evidence-help">
-                  {t.evidenceHelp}
-                </p>
+                <p className="evidence-help">{t.evidenceHelp}</p>
 
                 <input
                   ref={evidenceInputRef}
@@ -1358,10 +1341,7 @@ function App() {
 
                 {evidenceFile && (
                   <div className="evidence-preview">
-                    <p>
-                      <strong>{evidenceFile.name}</strong>
-                    </p>
-
+                    <p><strong>{evidenceFile.name}</strong></p>
                     <p>
                       {(evidenceFile.size / (1024 * 1024)).toFixed(2)} MB
                     </p>
@@ -1400,21 +1380,14 @@ function App() {
                 )}
 
                 {complaintError && (
-                  <p className="error-message">
-                    {complaintError}
-                  </p>
+                  <p className="error-message">{complaintError}</p>
                 )}
 
                 {message && (
-                  <p className="success-message">
-                    {message}
-                  </p>
+                  <p className="success-message">{message}</p>
                 )}
 
-                <button
-                  className="primary-btn auth-submit"
-                  disabled={busy}
-                >
+                <button className="primary-btn auth-submit" disabled={busy}>
                   {busy ? t.loading : t.submit}
                 </button>
               </form>
@@ -1423,15 +1396,10 @@ function App() {
             <section className="my-complaints-panel">
               <h2>{t.myComplaints}</h2>
 
-              {myComplaints.length === 0 && (
-                <p>{t.noComplaints}</p>
-              )}
+              {myComplaints.length === 0 && <p>{t.noComplaints}</p>}
 
               {myComplaints.map(item => (
-                <article
-                  className="my-complaint"
-                  key={item.id}
-                >
+                <article className="my-complaint" key={item.id}>
                   <strong>
                     #{item.id} · {item.title}
                   </strong>
@@ -1440,9 +1408,7 @@ function App() {
                     {categoryLabel(item.category)} · {item.location}
                   </span>
 
-                  <span
-                    className={`status ${statusClass(item.status)}`}
-                  >
+                  <span className={`status ${statusClass(item.status)}`}>
                     {statusLabel(item.status)}
                   </span>
 
@@ -1477,25 +1443,18 @@ function App() {
               </button>
 
               <span className="warning-icon">!</span>
-
               <h2>{t.duplicate}</h2>
               <p>{t.duplicateInfo}</p>
 
               {duplicates.map(item => (
-                <article
-                  className="duplicate-item"
-                  key={item.id}
-                >
+                <article className="duplicate-item" key={item.id}>
                   <strong>{item.title}</strong>
-
                   <span>
                     {categoryLabel(item.category)} · {item.location}
                   </span>
-
                   <span>
                     {t.status}: {statusLabel(item.status)}
                   </span>
-
                   <span>
                     {t.similarity}: {item.matchScore}%
                   </span>
@@ -1507,9 +1466,7 @@ function App() {
               </p>
 
               {complaintError && (
-                <p className="error-message">
-                  {complaintError}
-                </p>
+                <p className="error-message">{complaintError}</p>
               )}
 
               <button
@@ -1560,10 +1517,7 @@ function App() {
                 {t.report} →
               </button>
 
-              <a
-                className="secondary-btn"
-                href="#features"
-              >
+              <a className="secondary-btn" href="#features">
                 {t.features}
               </a>
             </div>
@@ -1581,7 +1535,6 @@ function App() {
                   <small>OVERVIEW</small>
                   <h3>{t.dashboard}</h3>
                 </div>
-
                 <span className="live-badge">● Live</span>
               </div>
 
@@ -1604,26 +1557,18 @@ function App() {
 
               <div className="issue-list">
                 <h4>{t.recent}</h4>
-
-                {!dashboard?.recent?.length && (
-                  <p>{t.empty}</p>
-                )}
+                {!dashboard?.recent?.length && <p>{t.empty}</p>}
 
                 {dashboard?.recent?.map(item => (
                   <div className="issue" key={item.id}>
                     <span className="issue-icon">📋</span>
-
                     <div>
                       <strong>{item.title}</strong>
-
                       <small>
                         {categoryLabel(item.category)} · {item.location}
                       </small>
                     </div>
-
-                    <span
-                      className={`status ${statusClass(item.status)}`}
-                    >
+                    <span className={`status ${statusClass(item.status)}`}>
                       {statusLabel(item.status)}
                     </span>
                   </div>

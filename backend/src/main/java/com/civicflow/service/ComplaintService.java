@@ -24,15 +24,18 @@ public class ComplaintService {
     private final ComplaintRepository complaintRepository;
     private final UserRepository userRepository;
     private final ComplaintActivityService activityService;
+    private final NotificationService notificationService;
 
     public ComplaintService(
             ComplaintRepository complaintRepository,
             UserRepository userRepository,
-            ComplaintActivityService activityService) {
+            ComplaintActivityService activityService,
+            NotificationService notificationService) {
 
         this.complaintRepository = complaintRepository;
         this.userRepository = userRepository;
         this.activityService = activityService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -64,13 +67,11 @@ public class ComplaintService {
                     "Unsupported complaint language");
         }
 
-        // Coordinates must either both be present or both be absent.
         if ((latitude == null) != (longitude == null)) {
             throw new IllegalArgumentException(
                     "Both latitude and longitude must be provided together");
         }
 
-        // Validate geographic coordinate ranges.
         if (latitude != null
                 && (latitude < -90 || latitude > 90
                 || longitude < -180 || longitude > 180)) {
@@ -84,10 +85,8 @@ public class ComplaintService {
         complaint.setDescription(description);
         complaint.setCategory(category);
         complaint.setLocation(location);
-
         complaint.setLatitude(latitude);
         complaint.setLongitude(longitude);
-
         complaint.setOriginalLanguage(language);
 
         complaint.setTranslationStatus(
@@ -101,6 +100,14 @@ public class ComplaintService {
                 complaintRepository.save(complaint);
 
         activityService.recordSubmission(savedComplaint, citizen);
+
+        notificationService.createNotification(
+                citizen,
+                "COMPLAINT_SUBMITTED",
+                savedComplaint.getId(),
+                null,
+                savedComplaint.getStatus().name()
+        );
 
         return savedComplaint;
     }
