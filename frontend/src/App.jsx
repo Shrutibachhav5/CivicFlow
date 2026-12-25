@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import RoleDashboard from './RoleDashboard'
 import LocationPicker from './LocationPicker'
+import ComplaintTimeline from './ComplaintTimeline'
 
 const API = 'http://localhost:8080'
 
@@ -1543,10 +1544,17 @@ function App() {
                       href={`${API}/api/complaints/${item.id}/evidence`}
                       target="_blank"
                       rel="noreferrer"
-                    >
-                      {t.evidence}
-                    </a>
-                  )}
+                     >
+                  {t.evidence}
+                </a>
+              )}
+
+              <ComplaintTimeline
+                complaintId={item.id}
+                api={api}
+                language={language}
+                statusLabel={statusLabel}
+              />
                 </article>
               ))}
             </section>

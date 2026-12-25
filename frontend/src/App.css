@@ -724,3 +724,120 @@ footer p { color: #b9c5d6; margin-top: 10px; }
     height: 34px;
   }
 }
+/* Citizen complaint tracking timeline */
+
+.complaint-timeline-section {
+  margin-top: 8px;
+}
+
+.timeline-toggle-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #2457a7;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.timeline-toggle-btn:hover {
+  background: #eaf1ff;
+}
+
+.complaint-timeline {
+  margin-top: 14px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e7edf5;
+  border-radius: 12px;
+}
+
+.timeline-list {
+  display: grid;
+  gap: 0;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: 13px;
+  padding-bottom: 22px;
+}
+
+.timeline-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 13px;
+  bottom: 0;
+  width: 2px;
+  background: #dbe5f2;
+}
+
+.timeline-marker {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: #3975d7;
+  border: 2px solid #dce9ff;
+  z-index: 1;
+}
+
+.timeline-content {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.timeline-content > strong {
+  font-size: 14px;
+  color: #243b5a;
+}
+
+.timeline-content time {
+  font-size: 11px;
+  color: #718096;
+}
+
+.timeline-content p {
+  margin: 0;
+  font-size: 12px;
+  color: #526176;
+  overflow-wrap: anywhere;
+}
+
+.timeline-content p strong {
+  color: #34445b;
+}
+
+.timeline-note {
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 7px;
+}
+
+.timeline-message,
+.timeline-error {
+  color: #718096;
+  font-size: 13px;
+}
+
+.timeline-error button {
+  margin-top: 6px;
+  padding: 7px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  color: #2457a7;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .complaint-timeline {
+    padding: 13px;
+  }
+}
