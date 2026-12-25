@@ -1,0 +1,142 @@
+package com.civicflow.service;
+
+import com.civicflow.entity.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Service;
+
+@Service
+public class EmailNotificationService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(EmailNotificationService.class);
+
+    private final ObjectProvider<JavaMailSender> mailSenderProvider;
+    private final boolean emailEnabled;
+    private final String senderAddress;
+
+    public EmailNotificationService(
+            ObjectProvider<JavaMailSender> mailSenderProvider,
+            @Value("${civicflow.email.enabled:false}") boolean emailEnabled,
+            @Value("${spring.mail.username:}") String senderAddress) {
+        this.mailSenderProvider = mailSenderProvider;
+        this.emailEnabled = emailEnabled;
+        this.senderAddress = senderAddress;
+    }
+
+    public void sendNotificationEmail(
+            User recipient,
+            String notificationType,
+            Long complaintId,
+            String departmentName,
+            String complaintStatus) {
+
+        if (recipient == null || recipient.getEmail() == null
+                || recipient.getEmail().isBlank()) {
+            logger.warn("Email not sent: recipient email is missing.");
+            return;
+        }
+
+        if (!emailEnabled) {
+            logger.debug("CivicFlow email notifications are disabled.");
+            return;
+        }
+
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (mailSender == null || senderAddress.isBlank()) {
+            logger.warn("Email not sent: mail sender is not configured.");
+            return;
+        }
+
+        String subject = buildSubject(notificationType, complaintId);
+        String body = buildBody(
+                recipient, notificationType, complaintId,
+                departmentName, complaintStatus);
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(senderAddress);
+        message.setTo(recipient.getEmail());
+        message.setSubject(subject);
+        message.setText(body);
+
+        try {
+            mailSender.send(message);
+            logger.info("CivicFlow email notification sent for complaint {} to {}",
+                    complaintId, recipient.getEmail());
+        } catch (MailException exception) {
+            // Email failure must never prevent the in-app notification or complaint update.
+            logger.error("Could not send CivicFlow email for complaint {} to {}: {}",
+                    complaintId, recipient.getEmail(), exception.getMessage());
+        }
+    }
+
+    private String buildSubject(String type, Long complaintId) {
+        String complaintLabel = complaintId == null
+                ? "CivicFlow"
+                : "CivicFlow complaint #" + complaintId;
+
+        return switch (type == null ? "" : type) {
+            case "COMPLAINT_SUBMITTED" ->
+                    complaintLabel + " - Complaint received";
+            case "COMPLAINT_ASSIGNED" ->
+                    complaintLabel + " - Complaint assigned";
+            case "STATUS_CHANGED" ->
+                    complaintLabel + " - Status updated";
+            default -> complaintLabel + " - New notification";
+        };
+    }
+
+    private String buildBody(
+            User recipient,
+            String type,
+            Long complaintId,
+            String departmentName,
+            String complaintStatus) {
+
+        String name = recipient.getFullName() == null
+                ? "CivicFlow user"
+                : recipient.getFullName();
+
+        String complaintLabel = complaintId == null
+                ? "your complaint"
+                : "complaint #" + complaintId;
+
+        StringBuilder body = new StringBuilder();
+        body.append("Hello ").append(name).append(",\n\n");
+
+        switch (type == null ? "" : type) {
+            case "COMPLAINT_SUBMITTED" -> body
+                    .append("Your ").append(complaintLabel)
+                    .append(" has been submitted successfully to CivicFlow.\n")
+                    .append("You can sign in to CivicFlow to track its progress.");
+            case "COMPLAINT_ASSIGNED" -> {
+                body.append("Your ").append(complaintLabel)
+                        .append(" has been assigned for handling.");
+                if (departmentName != null && !departmentName.isBlank()) {
+                    body.append("\nDepartment: ").append(departmentName);
+                }
+            }
+            case "STATUS_CHANGED" -> {
+                body.append("The status of ").append(complaintLabel)
+                        .append(" has been updated.");
+                if (complaintStatus != null && !complaintStatus.isBlank()) {
+                    body.append("\nNew status: ")
+                            .append(complaintStatus.replace('_', ' '));
+                }
+                if (departmentName != null && !departmentName.isBlank()) {
+                    body.append("\nDepartment: ").append(departmentName);
+                }
+            }
+            default -> body.append("You have a new notification in CivicFlow.");
+        }
+
+        body.append("\n\nThank you,\nCivicFlow Team\n")
+                .append("This is an automated email. Please do not reply.");
+        return body.toString();
+    }
+}
