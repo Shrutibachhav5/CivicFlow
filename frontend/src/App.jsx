@@ -227,7 +227,9 @@ const notificationWords = {
     assigned: 'Your complaint #{id} was assigned to {department}.',
     statusChanged: 'The status of complaint #{id} changed to {status}.',
     new: 'New',
-    complaint: 'Complaint'
+    complaint: 'Complaint',
+    soundEnabled: 'Notification sound is on. Click to mute.',
+    soundDisabled: 'Notification sound is off. Click to enable and preview.'
   },
   mr: {
     title: 'सूचना',
@@ -237,7 +239,9 @@ const notificationWords = {
     assigned: 'तुमची तक्रार #{id} {department} विभागाकडे सोपवली आहे.',
     statusChanged: 'तक्रार #{id} ची स्थिती {status} अशी बदलली आहे.',
     new: 'नवीन',
-    complaint: 'तक्रार'
+    complaint: 'तक्रार',
+    soundEnabled: 'सूचनेचा आवाज सुरू आहे. बंद करण्यासाठी क्लिक करा.',
+    soundDisabled: 'सूचनेचा आवाज बंद आहे. सुरू करण्यासाठी क्लिक करा.'
   },
   hi: {
     title: 'सूचनाएँ',
@@ -247,7 +251,9 @@ const notificationWords = {
     assigned: 'आपकी शिकायत #{id} {department} विभाग को सौंपी गई।',
     statusChanged: 'शिकायत #{id} की स्थिति बदलकर {status} हो गई है।',
     new: 'नई',
-    complaint: 'शिकायत'
+    complaint: 'शिकायत',
+    soundEnabled: 'सूचना की आवाज़ चालू है। बंद करने के लिए क्लिक करें।',
+    soundDisabled: 'सूचना की आवाज़ बंद है। चालू करने के लिए क्लिक करें।'
   }
 }
 
@@ -292,6 +298,12 @@ function App() {
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [notificationSoundEnabled, setNotificationSoundEnabled] = useState(
+    () => localStorage.getItem('civicflow-notification-sound') !== 'false'
+  )
+  const audioContextRef = useRef(null)
+  const notificationIdsRef = useRef(null)
+  const notificationSoundEnabledRef = useRef(notificationSoundEnabled)
 
   const [form, setForm] = useState({
     fullName: '',
@@ -345,6 +357,11 @@ function App() {
       if (recognitionRef.current) {
         recognitionRef.current.stop()
         recognitionRef.current = null
+      }
+
+      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+        audioContextRef.current.close().catch(() => {})
+        audioContextRef.current = null
       }
     }
   }, [])
@@ -424,6 +441,67 @@ function App() {
     }
   }
 
+  function playNotificationSound(force = false) {
+    if (!force && !notificationSoundEnabledRef.current) return
+
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext
+
+    if (!AudioContextClass) return
+
+    try {
+      const context =
+        audioContextRef.current || new AudioContextClass()
+
+      audioContextRef.current = context
+
+      if (context.state === 'suspended') {
+        context.resume().catch(error => {
+          console.warn('Notification sound could not start:', error)
+        })
+      }
+
+      const notes = [
+        { frequency: 659.25, start: 0 },
+        { frequency: 880, start: 0.15 }
+      ]
+
+      notes.forEach(note => {
+        const oscillator = context.createOscillator()
+        const gain = context.createGain()
+        const startAt = context.currentTime + note.start
+
+        oscillator.type = 'sine'
+        oscillator.frequency.setValueAtTime(note.frequency, startAt)
+
+        gain.gain.setValueAtTime(0.0001, startAt)
+        gain.gain.exponentialRampToValueAtTime(0.12, startAt + 0.025)
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.22)
+
+        oscillator.connect(gain)
+        gain.connect(context.destination)
+        oscillator.start(startAt)
+        oscillator.stop(startAt + 0.23)
+      })
+    } catch (error) {
+      console.warn('Could not play notification sound:', error)
+    }
+  }
+
+  function toggleNotificationSound() {
+    const nextValue = !notificationSoundEnabled
+
+    setNotificationSoundEnabled(nextValue)
+    notificationSoundEnabledRef.current = nextValue
+    localStorage.setItem(
+      'civicflow-notification-sound',
+      String(nextValue)
+    )
+
+    // A user click both previews the chime and unlocks browser audio.
+    if (nextValue) playNotificationSound(true)
+  }
+
   async function loadNotifications() {
     try {
       const [list, count] = await Promise.all([
@@ -432,7 +510,23 @@ function App() {
       ])
 
       if (list.response.ok && Array.isArray(list.data)) {
-        setNotifications(list.data)
+        const incoming = list.data
+        const previousIds = notificationIdsRef.current
+
+        if (previousIds !== null) {
+          const hasNewUnreadNotification = incoming.some(
+            item => !previousIds.has(item.id) && !item.read
+          )
+
+          if (hasNewUnreadNotification) {
+            playNotificationSound()
+          }
+        }
+
+        notificationIdsRef.current = new Set(
+          incoming.map(item => item.id)
+        )
+        setNotifications(incoming)
       }
 
       if (count.response.ok) {
@@ -506,6 +600,16 @@ function App() {
 
     restoreSession()
   }, [])
+
+  useEffect(() => {
+    if (!user || user.role !== 'CITIZEN') return undefined
+
+    const intervalId = window.setInterval(() => {
+      loadNotifications()
+    }, 15000)
+
+    return () => window.clearInterval(intervalId)
+  }, [user?.id, user?.role])
 
   function changeLanguage(value) {
     setLanguage(value)
@@ -585,6 +689,7 @@ function App() {
     setNotifications([])
     setUnreadCount(0)
     setNotificationsOpen(false)
+    notificationIdsRef.current = null
     navigate('/')
   }
 
@@ -943,6 +1048,27 @@ function App() {
 
               {user.role === 'CITIZEN' && (
                 <div className="notification-area">
+                  <button
+                    type="button"
+                    className="notification-sound-toggle"
+                    aria-label={
+                      notificationSoundEnabled
+                        ? nt.soundEnabled
+                        : nt.soundDisabled
+                    }
+                    title={
+                      notificationSoundEnabled
+                        ? nt.soundEnabled
+                        : nt.soundDisabled
+                    }
+                    aria-pressed={notificationSoundEnabled}
+                    onClick={toggleNotificationSound}
+                  >
+                    <span aria-hidden="true">
+                      {notificationSoundEnabled ? '🔊' : '🔇'}
+                    </span>
+                  </button>
+
                   <button
                     type="button"
                     className="notification-bell"
