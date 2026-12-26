@@ -26,8 +26,15 @@ const translations = {
     refresh: 'Refresh Data',
     loading: 'Loading dashboard...',
     total: 'Total Complaints',
-    pending: 'Pending / Active',
+    pending: 'Pending',
+    inProgressCount: 'In Progress',
+    assigned: 'Assigned',
+    assignedVsUnassignedTitle: 'Assigned vs Unassigned Complaints',
     resolved: 'Resolved',
+    chartTitle: 'Complaint Status Distribution',
+    breakdownTitle: 'Department-wise Complaints',
+    categoryBreakdownTitle: 'Complaints by Category',
+    noChartData: 'No complaint data available yet.',
     unassigned: 'Unassigned',
     officers: 'Officers',
     officerManagement: 'Officer Management',
@@ -119,8 +126,15 @@ const translations = {
     refresh: 'माहिती रिफ्रेश करा',
     loading: 'डॅशबोर्ड लोड होत आहे...',
     total: 'एकूण तक्रारी',
-    pending: 'प्रलंबित / सुरू',
+    pending: 'प्रलंबित',
+    inProgressCount: 'काम सुरू',
+    assigned: 'नियुक्त केलेल्या',
+    assignedVsUnassignedTitle: 'नियुक्त आणि अनियुक्त तक्रारी',
     resolved: 'निराकरण झालेल्या',
+    chartTitle: 'तक्रारींची स्थितीनुसार विभागणी',
+    breakdownTitle: 'विभागानुसार तक्रारी',
+    categoryBreakdownTitle: 'प्रकारानुसार तक्रारी',
+    noChartData: 'अद्याप तक्रारींची माहिती उपलब्ध नाही.',
     unassigned: 'नियुक्त न केलेल्या',
     officers: 'अधिकारी',
     officerManagement: 'अधिकारी व्यवस्थापन',
@@ -212,8 +226,15 @@ const translations = {
     refresh: 'जानकारी रीफ्रेश करें',
     loading: 'डैशबोर्ड लोड हो रहा है...',
     total: 'कुल शिकायतें',
-    pending: 'लंबित / सक्रिय',
+    pending: 'लंबित',
+    inProgressCount: 'काम जारी',
+    assigned: 'सौंपी गई',
+    assignedVsUnassignedTitle: 'सौंपी गई और नहीं सौंपी गई शिकायतें',
     resolved: 'हल की गई शिकायतें',
+    chartTitle: 'शिकायतों की स्थिति का वितरण',
+    breakdownTitle: 'विभाग के अनुसार शिकायतें',
+    categoryBreakdownTitle: 'श्रेणी के अनुसार शिकायतें',
+    noChartData: 'अभी शिकायतों का डेटा उपलब्ध नहीं है।',
     unassigned: 'नहीं सौंपी गई',
     officers: 'अधिकारी',
     officerManagement: 'अधिकारी प्रबंधन',
@@ -340,6 +361,58 @@ function statusLabel(status, t) {
 function translatedValue(value, dictionary) {
   if (!value) return '-'
   return dictionary[value] || value.replaceAll('_', ' ')
+}
+
+
+const CHART_COLORS = ['#4169e1', '#16a34a', '#f59e0b', '#8b5cf6', '#ef4444', '#0891b2', '#64748b']
+
+function PieChartPanel({ title, data, total, emptyLabel }) {
+  const validData = data.filter(item => item.value > 0)
+  let offset = 0
+  const gradient = validData.length
+    ? validData.map((item, index) => {
+        const start = offset
+        offset += (item.value / total) * 100
+        return `${item.color || CHART_COLORS[index % CHART_COLORS.length]} ${start}% ${offset}%`
+      }).join(', ')
+    : '#e8edf5 0% 100%'
+
+  return (
+    <section className="analytics-card">
+      <h3>{title}</h3>
+      {total === 0 ? (
+        <p className="analytics-empty">{emptyLabel}</p>
+      ) : (
+        <div className="analytics-content">
+          <div
+            className="pie-chart"
+            role="img"
+            aria-label={`${title}: ${total} complaints`}
+            style={{ background: `conic-gradient(${gradient})` }}
+          >
+            <div className="pie-chart-hole">
+              <strong>{total}</strong>
+              <span> {/** total label is conveyed by the panel title */} </span>
+            </div>
+          </div>
+          <div className="pie-legend">
+            {validData.map((item, index) => {
+              const percentage = Math.round((item.value / total) * 100)
+              return (
+                <div className="pie-legend-item" key={`${item.label}-${index}`}>
+                  <span className="pie-legend-name">
+                    <i style={{ background: item.color || CHART_COLORS[index % CHART_COLORS.length] }} />
+                    {item.label}
+                  </span>
+                  <strong>{item.value} <small>({percentage}%)</small></strong>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  )
 }
 
 function RoleDashboard({
@@ -519,14 +592,52 @@ function RoleDashboard({
   ).length
 
   const pending = complaints.filter(
-    complaint =>
-      complaint.status !== 'RESOLVED' &&
-      complaint.status !== 'REJECTED'
+    complaint => complaint.status === 'SUBMITTED' || complaint.status === 'UNDER_REVIEW'
   ).length
+
+  const inProgress = complaints.filter(
+    complaint => complaint.status === 'IN_PROGRESS'
+  ).length
+
+  const assigned = isAdmin
+    ? complaints.filter(complaint => Boolean(complaint.officerId)).length
+    : total
 
   const unassigned = isAdmin
     ? complaints.filter(complaint => !complaint.officerId).length
     : 0
+
+  const statusChartData = [
+    { label: t.submitted, value: complaints.filter(item => item.status === 'SUBMITTED').length, color: '#f59e0b' },
+    { label: t.underReview, value: complaints.filter(item => item.status === 'UNDER_REVIEW').length, color: '#8b5cf6' },
+    { label: t.inProgress, value: complaints.filter(item => item.status === 'IN_PROGRESS').length, color: '#4169e1' },
+    { label: t.resolved, value: complaints.filter(item => item.status === 'RESOLVED').length, color: '#16a34a' },
+    { label: t.rejected, value: complaints.filter(item => item.status === 'REJECTED').length, color: '#ef4444' }
+  ]
+
+  const breakdownCounts = complaints.reduce((counts, item) => {
+    const rawLabel = isAdmin
+      ? (item.departmentName || t.notAssigned)
+      : (item.category || 'OTHER')
+    const label = isAdmin
+      ? (rawLabel === t.notAssigned ? t.notAssigned : translatedValue(rawLabel, t.departments))
+      : translatedValue(rawLabel, t.categories)
+    counts[label] = (counts[label] || 0) + 1
+    return counts
+  }, {})
+
+  const breakdownChartData = Object.entries(breakdownCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, value], index) => ({
+      label,
+      value,
+      color: CHART_COLORS[index % CHART_COLORS.length]
+    }))
+
+  const assignmentChartData = [
+    { label: t.assigned, value: assigned, color: '#4169e1' },
+    { label: t.unassigned, value: unassigned, color: '#f59e0b' }
+  ]
 
   return (
     <div className="role-dashboard">
@@ -623,7 +734,7 @@ function RoleDashboard({
         }
         .role-stats {
           display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
           gap: 16px;
           margin: 25px 0;
         }
@@ -811,8 +922,89 @@ function RoleDashboard({
           font-size: 13px;
         }
         .role-dashboard footer strong { color: #17233b; font-size: 16px; }
+
+        .analytics-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 18px;
+          margin: 24px 0;
+        }
+        .analytics-card {
+          min-width: 0;
+          background: white;
+          border: 1px solid #e5eaf2;
+          border-radius: 16px;
+          padding: 24px;
+          box-shadow: 0 4px 18px rgba(20,40,80,0.04);
+        }
+        .analytics-card h3 {
+          margin: 0 0 22px;
+          font-size: 17px;
+          color: #17233b;
+        }
+        .analytics-content {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 24px;
+          flex-wrap: wrap;
+        }
+        .pie-chart {
+          width: 176px;
+          height: 176px;
+          flex: 0 0 176px;
+          border-radius: 50%;
+          display: grid;
+          place-items: center;
+          padding: 12px;
+          box-sizing: border-box;
+        }
+        .pie-chart-hole {
+          width: 112px;
+          height: 112px;
+          border-radius: 50%;
+          background: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+          box-shadow: 0 2px 12px rgba(20,40,80,0.08);
+        }
+        .pie-chart-hole strong {
+          font-size: 30px;
+          color: #17233b;
+        }
+        .pie-legend {
+          flex: 1;
+          min-width: 155px;
+          display: flex;
+          flex-direction: column;
+          gap: 13px;
+        }
+        .pie-legend-item, .pie-legend-name {
+          display: flex;
+          align-items: center;
+        }
+        .pie-legend-item {
+          justify-content: space-between;
+          gap: 10px;
+          color: #475569;
+          font-size: 13px;
+        }
+        .pie-legend-name { gap: 8px; }
+        .pie-legend-name i {
+          width: 10px;
+          height: 10px;
+          border-radius: 3px;
+          flex: 0 0 10px;
+        }
+        .pie-legend-item strong { color: #17233b; white-space: nowrap; }
+        .pie-legend-item small { color: #64748b; font-weight: 500; }
+        .analytics-empty { color: #64748b; font-size: 14px; }
+
         @media (max-width: 950px) {
           .role-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .analytics-grid { grid-template-columns: 1fr; }
           .officer-create-form { grid-template-columns: 1fr 1fr; }
           .assignment-controls { grid-template-columns: 1fr 1fr; }
         }
@@ -822,6 +1014,10 @@ function RoleDashboard({
             align-items: flex-start;
           }
           .role-stats { grid-template-columns: 1fr 1fr; }
+          .analytics-card { padding: 18px; }
+          .analytics-content { gap: 18px; }
+          .pie-chart { width: 150px; height: 150px; flex-basis: 150px; }
+          .pie-chart-hole { width: 96px; height: 96px; }
           .officer-create-form, .assignment-controls { grid-template-columns: 1fr; }
           .role-panel { padding: 17px; }
           .role-complaint { padding: 16px; }
@@ -912,6 +1108,11 @@ function RoleDashboard({
               </article>
 
               <article className="role-stat">
+                <span>{t.inProgressCount}</span>
+                <strong>{inProgress}</strong>
+              </article>
+
+              <article className="role-stat">
                 <span>{t.resolved}</span>
                 <strong>{resolved}</strong>
               </article>
@@ -928,6 +1129,29 @@ function RoleDashboard({
                     <strong>{officers.length}</strong>
                   </article>
                 </>
+              )}
+            </section>
+
+            <section className="analytics-grid" aria-label="Complaint analytics">
+              <PieChartPanel
+                title={t.chartTitle}
+                data={statusChartData}
+                total={total}
+                emptyLabel={t.noChartData}
+              />
+              <PieChartPanel
+                title={isAdmin ? t.breakdownTitle : t.categoryBreakdownTitle}
+                data={breakdownChartData}
+                total={total}
+                emptyLabel={t.noChartData}
+              />
+              {isAdmin && (
+                <PieChartPanel
+                  title={t.assignedVsUnassignedTitle}
+                  data={assignmentChartData}
+                  total={total}
+                  emptyLabel={t.noChartData}
+                />
               )}
             </section>
 
