@@ -130,14 +130,21 @@ public class OfficerComplaintService {
                 previousStatus,
                 status);
 
+        String departmentName =
+                savedComplaint.getDepartment() != null
+                        ? savedComplaint.getDepartment().getName()
+                        : null;
+
         notificationService.createNotification(
                 savedComplaint.getCitizen(),
                 "STATUS_CHANGED",
                 savedComplaint.getId(),
-                savedComplaint.getDepartment() != null
-                        ? savedComplaint.getDepartment().getName()
-                        : null,
-                status.name()
+                departmentName,
+                status.name(),
+                savedComplaint.getTitle(),
+                officer.getFullName(),
+                savedComplaint.getResolutionRemarks(),
+                savedComplaint.getResolvedAt()
         );
 
         return savedComplaint;

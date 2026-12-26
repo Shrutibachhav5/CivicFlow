@@ -1,3 +1,4 @@
+
 package com.civicflow.service;
 
 import com.civicflow.entity.Notification;
@@ -6,6 +7,7 @@ import com.civicflow.repository.NotificationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -21,6 +23,7 @@ public class NotificationService {
         this.emailNotificationService = emailNotificationService;
     }
 
+    // Keeps existing notification calls working.
     @Transactional
     public void createNotification(
             User user,
@@ -28,6 +31,24 @@ public class NotificationService {
             Long complaintId,
             String departmentName,
             String complaintStatus) {
+
+        createNotification(
+                user, type, complaintId, departmentName,
+                complaintStatus, null, null, null, null);
+    }
+
+    // Extended notification method for detailed resolution emails.
+    @Transactional
+    public void createNotification(
+            User user,
+            String type,
+            Long complaintId,
+            String departmentName,
+            String complaintStatus,
+            String complaintTitle,
+            String officerName,
+            String resolutionRemarks,
+            LocalDateTime resolvedAt) {
 
         Notification notification = new Notification();
         notification.setUser(user);
@@ -39,10 +60,17 @@ public class NotificationService {
 
         notificationRepository.save(notification);
 
-        // Email delivery is isolated: EmailNotificationService catches mail failures,
-        // so the in-app notification and complaint workflow continue to work.
+        // Email failures do not interrupt the complaint workflow.
         emailNotificationService.sendNotificationEmail(
-                user, type, complaintId, departmentName, complaintStatus);
+                user,
+                type,
+                complaintId,
+                departmentName,
+                complaintStatus,
+                complaintTitle,
+                officerName,
+                resolutionRemarks,
+                resolvedAt);
     }
 
     @Transactional(readOnly = true)
@@ -73,12 +101,14 @@ public class NotificationService {
                 notificationRepository.findByUserIdOrderByCreatedAtDesc(userId);
 
         int updated = 0;
+
         for (Notification notification : notifications) {
             if (!notification.isRead()) {
                 notification.setRead(true);
                 updated++;
             }
         }
+
         return updated;
     }
 }

@@ -1,3 +1,4 @@
+
 package com.civicflow.service;
 
 import com.civicflow.entity.User;
@@ -10,11 +11,19 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 @Service
 public class EmailNotificationService {
 
     private static final Logger logger =
             LoggerFactory.getLogger(EmailNotificationService.class);
+
+    private static final DateTimeFormatter RESOLUTION_DATE_FORMAT =
+            DateTimeFormatter.ofPattern(
+                    "dd MMMM yyyy, hh:mm a", Locale.ENGLISH);
 
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
     private final boolean emailEnabled;
@@ -24,11 +33,13 @@ public class EmailNotificationService {
             ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${civicflow.email.enabled:false}") boolean emailEnabled,
             @Value("${spring.mail.username:}") String senderAddress) {
+
         this.mailSenderProvider = mailSenderProvider;
         this.emailEnabled = emailEnabled;
         this.senderAddress = senderAddress;
     }
 
+    // Backward-compatible method.
     public void sendNotificationEmail(
             User recipient,
             String notificationType,
@@ -36,8 +47,32 @@ public class EmailNotificationService {
             String departmentName,
             String complaintStatus) {
 
+        sendNotificationEmail(
+                recipient,
+                notificationType,
+                complaintId,
+                departmentName,
+                complaintStatus,
+                null,
+                null,
+                null,
+                null);
+    }
+
+    public void sendNotificationEmail(
+            User recipient,
+            String notificationType,
+            Long complaintId,
+            String departmentName,
+            String complaintStatus,
+            String complaintTitle,
+            String officerName,
+            String resolutionRemarks,
+            LocalDateTime resolvedAt) {
+
         if (recipient == null || recipient.getEmail() == null
                 || recipient.getEmail().isBlank()) {
+
             logger.warn("Email not sent: recipient email is missing.");
             return;
         }
@@ -48,15 +83,26 @@ public class EmailNotificationService {
         }
 
         JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
-        if (mailSender == null || senderAddress.isBlank()) {
+
+        if (mailSender == null || senderAddress == null
+                || senderAddress.isBlank()) {
+
             logger.warn("Email not sent: mail sender is not configured.");
             return;
         }
 
         String subject = buildSubject(notificationType, complaintId);
+
         String body = buildBody(
-                recipient, notificationType, complaintId,
-                departmentName, complaintStatus);
+                recipient,
+                notificationType,
+                complaintId,
+                departmentName,
+                complaintStatus,
+                complaintTitle,
+                officerName,
+                resolutionRemarks,
+                resolvedAt);
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderAddress);
@@ -66,16 +112,25 @@ public class EmailNotificationService {
 
         try {
             mailSender.send(message);
-            logger.info("CivicFlow email notification sent for complaint {} to {}",
-                    complaintId, recipient.getEmail());
+
+            logger.info(
+                    "CivicFlow email notification sent for complaint {} to {}",
+                    complaintId,
+                    recipient.getEmail());
+
         } catch (MailException exception) {
-            // Email failure must never prevent the in-app notification or complaint update.
-            logger.error("Could not send CivicFlow email for complaint {} to {}: {}",
-                    complaintId, recipient.getEmail(), exception.getMessage());
+
+            // Email failure must never prevent the complaint update.
+            logger.error(
+                    "Could not send CivicFlow email for complaint {} to {}: {}",
+                    complaintId,
+                    recipient.getEmail(),
+                    exception.getMessage());
         }
     }
 
     private String buildSubject(String type, Long complaintId) {
+
         String complaintLabel = complaintId == null
                 ? "CivicFlow"
                 : "CivicFlow complaint #" + complaintId;
@@ -83,11 +138,15 @@ public class EmailNotificationService {
         return switch (type == null ? "" : type) {
             case "COMPLAINT_SUBMITTED" ->
                     complaintLabel + " - Complaint received";
+
             case "COMPLAINT_ASSIGNED" ->
                     complaintLabel + " - Complaint assigned";
+
             case "STATUS_CHANGED" ->
                     complaintLabel + " - Status updated";
-            default -> complaintLabel + " - New notification";
+
+            default ->
+                    complaintLabel + " - New notification";
         };
     }
 
@@ -96,7 +155,11 @@ public class EmailNotificationService {
             String type,
             Long complaintId,
             String departmentName,
-            String complaintStatus) {
+            String complaintStatus,
+            String complaintTitle,
+            String officerName,
+            String resolutionRemarks,
+            LocalDateTime resolvedAt) {
 
         String name = recipient.getFullName() == null
                 ? "CivicFlow user"
@@ -107,36 +170,74 @@ public class EmailNotificationService {
                 : "complaint #" + complaintId;
 
         StringBuilder body = new StringBuilder();
+
         body.append("Hello ").append(name).append(",\n\n");
 
         switch (type == null ? "" : type) {
+
             case "COMPLAINT_SUBMITTED" -> body
                     .append("Your ").append(complaintLabel)
                     .append(" has been submitted successfully to CivicFlow.\n")
                     .append("You can sign in to CivicFlow to track its progress.");
+
             case "COMPLAINT_ASSIGNED" -> {
+
                 body.append("Your ").append(complaintLabel)
                         .append(" has been assigned for handling.");
-                if (departmentName != null && !departmentName.isBlank()) {
-                    body.append("\nDepartment: ").append(departmentName);
-                }
+
+                appendDetail(body, "Department", departmentName);
             }
+
             case "STATUS_CHANGED" -> {
-                body.append("The status of ").append(complaintLabel)
+
+                body.append("The status of ")
+                        .append(complaintLabel)
                         .append(" has been updated.");
-                if (complaintStatus != null && !complaintStatus.isBlank()) {
-                    body.append("\nNew status: ")
-                            .append(complaintStatus.replace('_', ' '));
-                }
-                if (departmentName != null && !departmentName.isBlank()) {
-                    body.append("\nDepartment: ").append(departmentName);
+
+                appendDetail(body, "Complaint title", complaintTitle);
+                appendDetail(body, "New status",
+                        complaintStatus == null
+                                ? null
+                                : complaintStatus.replace('_', ' '));
+
+                appendDetail(body, "Department", departmentName);
+
+                if ("RESOLVED".equalsIgnoreCase(complaintStatus)) {
+
+                    body.append("\n\nRESOLUTION DETAILS\n");
+
+                    appendDetail(body, "Resolved by", officerName);
+                    appendDetail(body, "Resolution remarks", resolutionRemarks);
+
+                    if (resolvedAt != null) {
+                        appendDetail(
+                                body,
+                                "Resolved on",
+                                resolvedAt.format(RESOLUTION_DATE_FORMAT));
+                    }
                 }
             }
-            default -> body.append("You have a new notification in CivicFlow.");
+
+            default -> body.append(
+                    "You have a new notification in CivicFlow.");
         }
 
         body.append("\n\nThank you,\nCivicFlow Team\n")
                 .append("This is an automated email. Please do not reply.");
+
         return body.toString();
+    }
+
+    private void appendDetail(
+            StringBuilder body,
+            String label,
+            String value) {
+
+        if (value != null && !value.isBlank()) {
+            body.append("\n")
+                    .append(label)
+                    .append(": ")
+                    .append(value.trim());
+        }
     }
 }
