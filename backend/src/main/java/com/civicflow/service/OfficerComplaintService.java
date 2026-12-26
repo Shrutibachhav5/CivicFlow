@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -60,7 +61,8 @@ public class OfficerComplaintService {
     public Complaint updateComplaintStatus(
             Long complaintId,
             String email,
-            Complaint.Status status) {
+            Complaint.Status status,
+            String resolutionRemarks) {
 
         User officer = getOfficer(email);
 
@@ -85,7 +87,35 @@ public class OfficerComplaintService {
 
         Complaint.Status previousStatus = complaint.getStatus();
 
-        if (previousStatus == status) {
+        if (status == Complaint.Status.RESOLVED) {
+
+            if (resolutionRemarks == null ||
+                    resolutionRemarks.trim().isEmpty()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Resolution remarks are required when resolving a complaint");
+            }
+
+            if (resolutionRemarks.trim().length() > 2000) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Resolution remarks cannot exceed 2000 characters");
+            }
+
+            complaint.setResolutionRemarks(resolutionRemarks.trim());
+
+            if (previousStatus != Complaint.Status.RESOLVED) {
+                complaint.setResolvedAt(LocalDateTime.now());
+            }
+
+        } else {
+            complaint.setResolutionRemarks(null);
+            complaint.setResolvedAt(null);
+        }
+
+        if (previousStatus == status &&
+                status != Complaint.Status.RESOLVED) {
             return complaint;
         }
 

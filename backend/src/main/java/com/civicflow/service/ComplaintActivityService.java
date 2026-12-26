@@ -1,3 +1,4 @@
+
 package com.civicflow.service;
 
 import com.civicflow.entity.Complaint;
@@ -106,12 +107,24 @@ public class ComplaintActivityService {
 
         activity.setOfficerName(officer.getFullName());
 
-        activity.setNote(
+        String note =
                 "Complaint status changed from "
                 + previousStatus.name()
                 + " to "
                 + newStatus.name()
-                + ".");
+                + ".";
+
+        // Include resolution remarks in the citizen's timeline.
+        if (newStatus == Complaint.Status.RESOLVED) {
+
+            String remarks = complaint.getResolutionRemarks();
+
+            if (remarks != null && !remarks.isBlank()) {
+                note += " Resolution remarks: " + remarks.trim();
+            }
+        }
+
+        activity.setNote(note);
 
         activityRepository.save(activity);
     }

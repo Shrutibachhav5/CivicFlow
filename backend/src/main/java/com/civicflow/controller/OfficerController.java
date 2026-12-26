@@ -6,6 +6,7 @@ import com.civicflow.service.OfficerComplaintService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -48,7 +49,8 @@ public class OfficerController {
                 complaintService.updateComplaintStatus(
                         id,
                         authentication.getName(),
-                        request.status());
+                        request.status(),
+                        request.resolutionRemarks());
 
         return ResponseEntity.ok(toResponse(complaint));
     }
@@ -61,18 +63,20 @@ public class OfficerController {
                 complaint.getDescription(),
                 complaint.getCategory(),
                 complaint.getLocation(),
-
-                // Evidence information
                 complaint.getEvidenceFileName(),
                 complaint.getEvidenceContentType(),
-
                 complaint.getStatus(),
-                complaint.getCreatedAt()
+                complaint.getCreatedAt(),
+                complaint.getResolutionRemarks(),
+                complaint.getResolvedAt()
         );
     }
 
     public record StatusRequest(
-            @NotNull Complaint.Status status
+            @NotNull Complaint.Status status,
+
+            @Size(max = 2000)
+            String resolutionRemarks
     ) {}
 
     public record ComplaintResponse(
@@ -84,6 +88,8 @@ public class OfficerController {
             String evidenceFileName,
             String evidenceContentType,
             Complaint.Status status,
-            LocalDateTime createdAt
+            LocalDateTime createdAt,
+            String resolutionRemarks,
+            LocalDateTime resolvedAt
     ) {}
 }

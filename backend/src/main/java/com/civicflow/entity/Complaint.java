@@ -71,6 +71,12 @@ public class Complaint {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Officer resolution details.
+    @Column(length = 2000)
+    private String resolutionRemarks;
+
+    private LocalDateTime resolvedAt;
+
     public enum Status {
         SUBMITTED,
         UNDER_REVIEW,
@@ -224,5 +230,21 @@ public class Complaint {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getResolutionRemarks() {
+        return resolutionRemarks;
+    }
+
+    public void setResolutionRemarks(String resolutionRemarks) {
+        this.resolutionRemarks = resolutionRemarks;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
     }
 }

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const API = 'http://localhost:8080'
 
@@ -62,6 +62,12 @@ const translations = {
     underReview: 'Under Review',
     inProgress: 'In Progress',
     rejected: 'Rejected',
+    resolutionRemarks: 'Resolution remarks',
+    resolutionRemarksPlaceholder: 'Explain the work completed to resolve this complaint...',
+    submitResolution: 'Confirm resolution',
+    resolutionRequired: 'Please enter resolution remarks before resolving this complaint.',
+    resolvedOn: 'Resolved on',
+    cancel: 'Cancel',
     complaintAssigned: 'Complaint assigned successfully.',
     statusUpdated: 'Complaint status updated.',
     officerCreated: 'Officer account created successfully.',
@@ -149,6 +155,12 @@ const translations = {
     underReview: 'पुनरावलोकन सुरू',
     inProgress: 'काम सुरू',
     rejected: 'नाकारलेली',
+    resolutionRemarks: 'निराकरणाची माहिती',
+    resolutionRemarksPlaceholder: 'ही तक्रार सोडवण्यासाठी केलेल्या कामाची माहिती द्या...',
+    submitResolution: 'निराकरण निश्चित करा',
+    resolutionRequired: 'तक्रार निकाली काढण्यापूर्वी कृपया निराकरणाची माहिती लिहा.',
+    resolvedOn: 'निराकरणाची तारीख',
+    cancel: 'रद्द करा',
     complaintAssigned: 'तक्रार यशस्वीरित्या नियुक्त केली.',
     statusUpdated: 'तक्रारीची स्थिती अद्ययावत केली.',
     officerCreated: 'अधिकाऱ्याचे खाते यशस्वीरित्या तयार केले.',
@@ -236,6 +248,12 @@ const translations = {
     underReview: 'समीक्षा जारी',
     inProgress: 'काम जारी',
     rejected: 'अस्वीकृत',
+    resolutionRemarks: 'समाधान का विवरण',
+    resolutionRemarksPlaceholder: 'इस शिकायत को हल करने के लिए किए गए कार्य का विवरण दें...',
+    submitResolution: 'समाधान की पुष्टि करें',
+    resolutionRequired: 'शिकायत हल करने से पहले कृपया समाधान का विवरण लिखें।',
+    resolvedOn: 'हल करने की तारीख',
+    cancel: 'रद्द करें',
     complaintAssigned: 'शिकायत सफलतापूर्वक सौंप दी गई।',
     statusUpdated: 'शिकायत की स्थिति अपडेट कर दी गई।',
     officerCreated: 'अधिकारी का खाता सफलतापूर्वक बनाया गया।',
@@ -341,6 +359,8 @@ function RoleDashboard({
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [assignments, setAssignments] = useState({})
+  const [resolutionDrafts, setResolutionDrafts] = useState({})
+  const [resolutionPromptId, setResolutionPromptId] = useState(null)
 
   const [officerForm, setOfficerForm] = useState({
     fullName: '',
@@ -409,7 +429,12 @@ function RoleDashboard({
     }
   }
 
-  async function updateStatus(complaintId, status) {
+  async function updateStatus(complaintId, status, resolutionRemarks = '') {
+    if (status === 'RESOLVED' && !resolutionRemarks.trim()) {
+      setError(t.resolutionRequired)
+      return
+    }
+
     setBusyId(complaintId)
     setError('')
     setMessage('')
@@ -417,7 +442,17 @@ function RoleDashboard({
     try {
       await request(`/api/officer/complaints/${complaintId}/status`, {
         method: 'PUT',
-        body: JSON.stringify({ status })
+        body: JSON.stringify({
+          status,
+          resolutionRemarks: resolutionRemarks.trim() || null
+        })
+      })
+
+      setResolutionPromptId(null)
+      setResolutionDrafts(previous => {
+        const next = { ...previous }
+        delete next[complaintId]
+        return next
       })
 
       setMessage(`${t.statusUpdated} (#${complaintId})`)
@@ -427,6 +462,26 @@ function RoleDashboard({
     } finally {
       setBusyId(null)
     }
+  }
+
+  function handleStatusSelection(complaintId, status) {
+    setError('')
+
+    if (status === 'RESOLVED') {
+      setResolutionPromptId(complaintId)
+      return
+    }
+
+    setResolutionPromptId(null)
+    updateStatus(complaintId, status)
+  }
+
+  function confirmResolution(complaintId) {
+    updateStatus(
+      complaintId,
+      'RESOLVED',
+      resolutionDrafts[complaintId] || ''
+    )
   }
 
   async function createOfficer(event) {
@@ -1038,6 +1093,22 @@ function RoleDashboard({
                         )}
                       </div>
 
+                      {item.status === 'RESOLVED' && (
+                        <div className="evidence-section">
+                          <div>
+                            <strong>{t.resolutionRemarks}:</strong>
+                            <p className="role-description">
+                              {item.resolutionRemarks || '-'}
+                            </p>
+                            {item.resolvedAt && (
+                              <span className="muted">
+                                {t.resolvedOn}: {new Date(item.resolvedAt).toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       {/* Complaint photo/video evidence */}
                       <div className="evidence-section">
                         <strong>{t.evidence}:</strong>
@@ -1126,7 +1197,7 @@ function RoleDashboard({
                             value={item.status}
                             disabled={busyId === item.id}
                             onChange={e =>
-                              updateStatus(item.id, e.target.value)
+                              handleStatusSelection(item.id, e.target.value)
                             }
                           >
                             {STATUSES.map(status => (
@@ -1139,6 +1210,62 @@ function RoleDashboard({
                           {busyId === item.id && (
                             <span className="muted">{t.saving}</span>
                           )}
+                        </div>
+                      )}
+
+                      {!isAdmin && resolutionPromptId === item.id && (
+                        <div className="evidence-section">
+                          <div style={{ width: '100%' }}>
+                            <label
+                              htmlFor={`resolution-${item.id}`}
+                              style={{ display: 'block', fontWeight: 700, marginBottom: 8 }}
+                            >
+                              {t.resolutionRemarks} *
+                            </label>
+                            <textarea
+                              id={`resolution-${item.id}`}
+                              rows={4}
+                              maxLength={2000}
+                              value={resolutionDrafts[item.id] || ''}
+                              placeholder={t.resolutionRemarksPlaceholder}
+                              disabled={busyId === item.id}
+                              onChange={e =>
+                                setResolutionDrafts(previous => ({
+                                  ...previous,
+                                  [item.id]: e.target.value
+                                }))
+                              }
+                              style={{
+                                width: '100%',
+                                boxSizing: 'border-box',
+                                padding: 13,
+                                border: '1px solid #dce3ee',
+                                borderRadius: 8,
+                                font: 'inherit',
+                                resize: 'vertical'
+                              }}
+                            />
+                            <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+                              <button
+                                className="primary-btn"
+                                disabled={busyId === item.id || !(resolutionDrafts[item.id] || '').trim()}
+                                onClick={() => confirmResolution(item.id)}
+                              >
+                                {busyId === item.id ? t.saving : t.submitResolution}
+                              </button>
+                              <button
+                                type="button"
+                                className="secondary-btn"
+                                disabled={busyId === item.id}
+                                onClick={() => {
+                                  setResolutionPromptId(null)
+                                  setError('')
+                                }}
+                              >
+                                {t.cancel || 'Cancel'}
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       )}
                     </article>
