@@ -49,6 +49,23 @@ const translations = {
     allComplaints: 'All Complaints',
     assignedComplaints: 'Assigned Complaints',
     allComplaintsDescription: 'Review every complaint and assign it to the right team.',
+    searchAndFilters: 'Search and Filters',
+    searchLabel: 'Search',
+    searchPlaceholder: 'Search by complaint ID, title or location',
+    allStatuses: 'All statuses',
+    allDepartments: 'All departments',
+    allAssignments: 'All assignments',
+    assignedOnly: 'Assigned',
+    unassignedOnly: 'Unassigned',
+    allDates: 'All dates',
+    today: 'Today',
+    last7Days: 'Last 7 days',
+    last30Days: 'Last 30 days',
+    customRange: 'Custom date range',
+    fromDate: 'From date',
+    toDate: 'To date',
+    resetFilters: 'Reset filters',
+    noMatchingComplaints: 'No complaints match the selected filters.',
     assignedComplaintsDescription: 'Update the progress of complaints assigned to you.',
     records: 'records',
     noComplaints: 'No complaints available.',
@@ -149,6 +166,23 @@ const translations = {
     allComplaints: 'सर्व तक्रारी',
     assignedComplaints: 'नियुक्त केलेल्या तक्रारी',
     allComplaintsDescription: 'सर्व तक्रारी तपासा आणि योग्य विभागाला नियुक्त करा.',
+    searchAndFilters: 'शोध आणि फिल्टर',
+    searchLabel: 'शोधा',
+    searchPlaceholder: 'तक्रार क्रमांक, शीर्षक किंवा ठिकाण शोधा',
+    allStatuses: 'सर्व स्थिती',
+    allDepartments: 'सर्व विभाग',
+    allAssignments: 'सर्व नियुक्ती',
+    assignedOnly: 'नियुक्त केलेल्या',
+    unassignedOnly: 'नियुक्त न केलेल्या',
+    allDates: 'सर्व तारखा',
+    today: 'आज',
+    last7Days: 'मागील ७ दिवस',
+    last30Days: 'मागील ३० दिवस',
+    customRange: 'स्वतःची तारीख श्रेणी',
+    fromDate: 'पासून तारीख',
+    toDate: 'पर्यंत तारीख',
+    resetFilters: 'फिल्टर रीसेट करा',
+    noMatchingComplaints: 'निवडलेल्या फिल्टरशी जुळणाऱ्या तक्रारी नाहीत.',
     assignedComplaintsDescription: 'तुम्हाला दिलेल्या तक्रारींची प्रगती अद्ययावत करा.',
     records: 'नोंदी',
     noComplaints: 'कोणत्याही तक्रारी उपलब्ध नाहीत.',
@@ -249,6 +283,23 @@ const translations = {
     allComplaints: 'सभी शिकायतें',
     assignedComplaints: 'सौंपी गई शिकायतें',
     allComplaintsDescription: 'सभी शिकायतों की समीक्षा करें और सही विभाग को सौंपें।',
+    searchAndFilters: 'खोज और फ़िल्टर',
+    searchLabel: 'खोजें',
+    searchPlaceholder: 'शिकायत संख्या, शीर्षक या स्थान से खोजें',
+    allStatuses: 'सभी स्थितियाँ',
+    allDepartments: 'सभी विभाग',
+    allAssignments: 'सभी असाइनमेंट',
+    assignedOnly: 'सौंपी गई',
+    unassignedOnly: 'नहीं सौंपी गई',
+    allDates: 'सभी तारीखें',
+    today: 'आज',
+    last7Days: 'पिछले 7 दिन',
+    last30Days: 'पिछले 30 दिन',
+    customRange: 'कस्टम तारीख सीमा',
+    fromDate: 'शुरुआती तारीख',
+    toDate: 'अंतिम तारीख',
+    resetFilters: 'फ़िल्टर रीसेट करें',
+    noMatchingComplaints: 'चुने गए फ़िल्टर से कोई शिकायत मेल नहीं खाती।',
     assignedComplaintsDescription: 'आपको सौंपी गई शिकायतों की प्रगति अपडेट करें।',
     records: 'रिकॉर्ड',
     noComplaints: 'कोई शिकायत उपलब्ध नहीं है।',
@@ -434,6 +485,15 @@ function RoleDashboard({
   const [assignments, setAssignments] = useState({})
   const [resolutionDrafts, setResolutionDrafts] = useState({})
   const [resolutionPromptId, setResolutionPromptId] = useState(null)
+  const [adminFilters, setAdminFilters] = useState({
+    search: '',
+    status: 'ALL',
+    department: 'ALL',
+    assignment: 'ALL',
+    dateRange: 'ALL',
+    dateFrom: '',
+    dateTo: ''
+  })
 
   const [officerForm, setOfficerForm] = useState({
     fullName: '',
@@ -639,6 +699,76 @@ function RoleDashboard({
     { label: t.unassigned, value: unassigned, color: '#f59e0b' }
   ]
 
+  const filteredComplaints = isAdmin
+    ? complaints.filter(item => {
+        const searchTerm = adminFilters.search.trim().toLowerCase()
+        if (searchTerm) {
+          const searchableText = [item.id, item.title, item.location]
+            .filter(value => value !== null && value !== undefined)
+            .join(' ')
+            .toLowerCase()
+          if (!searchableText.includes(searchTerm)) return false
+        }
+
+        if (adminFilters.status !== 'ALL' && item.status !== adminFilters.status) {
+          return false
+        }
+
+        if (adminFilters.department !== 'ALL' && item.departmentName !== adminFilters.department) {
+          return false
+        }
+
+        const isAssigned = Boolean(item.officerId)
+        if (adminFilters.assignment === 'ASSIGNED' && !isAssigned) return false
+        if (adminFilters.assignment === 'UNASSIGNED' && isAssigned) return false
+
+        if (adminFilters.dateRange !== 'ALL') {
+          const hasCustomDates = Boolean(adminFilters.dateFrom || adminFilters.dateTo)
+          if (adminFilters.dateRange !== 'CUSTOM' || hasCustomDates) {
+            const complaintDate = item.createdAt ? new Date(item.createdAt) : null
+            if (!complaintDate || Number.isNaN(complaintDate.getTime())) return false
+
+            if (adminFilters.dateRange === 'CUSTOM') {
+              if (adminFilters.dateFrom) {
+                const from = new Date(`${adminFilters.dateFrom}T00:00:00`)
+                if (complaintDate < from) return false
+              }
+              if (adminFilters.dateTo) {
+                const to = new Date(`${adminFilters.dateTo}T23:59:59.999`)
+                if (complaintDate > to) return false
+              }
+            } else {
+              const now = new Date()
+              const start = new Date(now)
+              start.setHours(0, 0, 0, 0)
+              if (adminFilters.dateRange === 'LAST_7_DAYS') start.setDate(start.getDate() - 6)
+              if (adminFilters.dateRange === 'LAST_30_DAYS') start.setDate(start.getDate() - 29)
+              if (complaintDate < start || complaintDate > now) return false
+              if (adminFilters.dateRange === 'TODAY') {
+                const end = new Date(start)
+                end.setHours(23, 59, 59, 999)
+                if (complaintDate > end) return false
+              }
+            }
+          }
+        }
+
+        return true
+      })
+    : complaints
+
+  function resetAdminFilters() {
+    setAdminFilters({
+      search: '',
+      status: 'ALL',
+      department: 'ALL',
+      assignment: 'ALL',
+      dateRange: 'ALL',
+      dateFrom: '',
+      dateTo: ''
+    })
+  }
+
   return (
     <div className="role-dashboard">
       <style>{`
@@ -823,6 +953,40 @@ function RoleDashboard({
           overflow-wrap: anywhere;
         }
         .count-label, .muted { color: #64748b; font-size: 13px; }
+        .admin-filters {
+          display: grid;
+          grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(135px, 1fr));
+          gap: 12px;
+          margin: 8px 0 22px;
+          padding: 18px;
+          border: 1px solid #e5eaf2;
+          border-radius: 12px;
+          background: #f8faff;
+        }
+        .admin-filter-field {
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+          min-width: 0;
+          color: #475569;
+          font-size: 12px;
+          font-weight: 700;
+        }
+        .admin-filter-dates {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+        .admin-filter-actions {
+          display: flex;
+          justify-content: flex-end;
+          grid-column: 1 / -1;
+        }
+        .admin-filter-reset {
+          background: #e8edf7;
+          color: #334155;
+        }
         .role-complaint-list { display: flex; flex-direction: column; gap: 16px; }
         .role-complaint {
           border: 1px solid #e5eaf2;
@@ -1007,6 +1171,7 @@ function RoleDashboard({
           .analytics-grid { grid-template-columns: 1fr; }
           .officer-create-form { grid-template-columns: 1fr 1fr; }
           .assignment-controls { grid-template-columns: 1fr 1fr; }
+          .admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 600px) {
           .role-topbar, .role-heading {
@@ -1018,7 +1183,7 @@ function RoleDashboard({
           .analytics-content { gap: 18px; }
           .pie-chart { width: 150px; height: 150px; flex-basis: 150px; }
           .pie-chart-hole { width: 96px; height: 96px; }
-          .officer-create-form, .assignment-controls { grid-template-columns: 1fr; }
+          .officer-create-form, .assignment-controls, .admin-filters, .admin-filter-dates { grid-template-columns: 1fr; }
           .role-panel { padding: 17px; }
           .role-complaint { padding: 16px; }
           .complaint-meta { flex-direction: column; gap: 8px; }
@@ -1253,15 +1418,117 @@ function RoleDashboard({
                 </div>
 
                 <span className="count-label">
-                  {total} {t.records}
+                  {isAdmin ? filteredComplaints.length : total} {t.records}
                 </span>
               </div>
 
+              {isAdmin && (
+                <>
+                  <h3 className="subheading">{t.searchAndFilters}</h3>
+                  <div className="admin-filters">
+                    <label className="admin-filter-field">
+                      {t.searchLabel}
+                      <input
+                        type="search"
+                        value={adminFilters.search}
+                        placeholder={t.searchPlaceholder}
+                        onChange={e => setAdminFilters(previous => ({ ...previous, search: e.target.value }))}
+                      />
+                    </label>
+
+                    <label className="admin-filter-field">
+                      {t.updateStatus}
+                      <select
+                        value={adminFilters.status}
+                        onChange={e => setAdminFilters(previous => ({ ...previous, status: e.target.value }))}
+                      >
+                        <option value="ALL">{t.allStatuses}</option>
+                        {STATUSES.map(status => (
+                          <option key={status} value={status}>{statusLabel(status, t)}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="admin-filter-field">
+                      {t.department}
+                      <select
+                        value={adminFilters.department}
+                        onChange={e => setAdminFilters(previous => ({ ...previous, department: e.target.value }))}
+                      >
+                        <option value="ALL">{t.allDepartments}</option>
+                        {departments.map(department => (
+                          <option key={department.id} value={department.name}>
+                            {translatedValue(department.name, t.departments)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="admin-filter-field">
+                      {t.assignedVsUnassignedTitle}
+                      <select
+                        value={adminFilters.assignment}
+                        onChange={e => setAdminFilters(previous => ({ ...previous, assignment: e.target.value }))}
+                      >
+                        <option value="ALL">{t.allAssignments}</option>
+                        <option value="ASSIGNED">{t.assignedOnly}</option>
+                        <option value="UNASSIGNED">{t.unassignedOnly}</option>
+                      </select>
+                    </label>
+
+                    <label className="admin-filter-field">
+                      {t.allDates}
+                      <select
+                        value={adminFilters.dateRange}
+                        onChange={e => setAdminFilters(previous => ({ ...previous, dateRange: e.target.value }))}
+                      >
+                        <option value="ALL">{t.allDates}</option>
+                        <option value="TODAY">{t.today}</option>
+                        <option value="LAST_7_DAYS">{t.last7Days}</option>
+                        <option value="LAST_30_DAYS">{t.last30Days}</option>
+                        <option value="CUSTOM">{t.customRange}</option>
+                      </select>
+                    </label>
+
+                    {adminFilters.dateRange === 'CUSTOM' && (
+                      <div className="admin-filter-dates">
+                        <label className="admin-filter-field">
+                          {t.fromDate}
+                          <input
+                            type="date"
+                            value={adminFilters.dateFrom}
+                            max={adminFilters.dateTo || undefined}
+                            onChange={e => setAdminFilters(previous => ({ ...previous, dateFrom: e.target.value }))}
+                          />
+                        </label>
+                        <label className="admin-filter-field">
+                          {t.toDate}
+                          <input
+                            type="date"
+                            value={adminFilters.dateTo}
+                            min={adminFilters.dateFrom || undefined}
+                            onChange={e => setAdminFilters(previous => ({ ...previous, dateTo: e.target.value }))}
+                          />
+                        </label>
+                      </div>
+                    )}
+
+                    <div className="admin-filter-actions">
+                      <button type="button" className="admin-filter-reset" onClick={resetAdminFilters}>
+                        {t.resetFilters}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {complaints.length === 0 ? (
                 <p className="muted">{t.noComplaints}</p>
+              ) : filteredComplaints.length === 0 ? (
+                <p className="muted">{isAdmin ? t.noMatchingComplaints : t.noComplaints}</p>
               ) : (
                 <div className="role-complaint-list">
-                  {complaints.map(item => (
+                  {filteredComplaints.map(item => (
                     <article className="role-complaint" key={item.id}>
                       <div className="role-complaint-top">
                         <div>
