@@ -6,3 +6,12 @@ dist/
 target/
 uploads/
 backend/src/main/resources/application.properties
+
+# Offline translation - keep large models and local environments out of Git
+translation/venv/
+translation/hf-login-venv/
+translation/models/
+translation/downloads/
+translation/IndicTrans2/
+__pycache__/
+*.py[cod]

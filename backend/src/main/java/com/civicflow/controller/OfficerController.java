@@ -68,7 +68,11 @@ public class OfficerController {
                 complaint.getStatus(),
                 complaint.getCreatedAt(),
                 complaint.getResolutionRemarks(),
-                complaint.getResolvedAt()
+                complaint.getResolvedAt(),
+                complaint.getOriginalLanguage(),
+                complaint.getTranslatedTitle(),
+                complaint.getTranslatedDescription(),
+                complaint.getTranslationStatus()
         );
     }
 
@@ -90,6 +94,10 @@ public class OfficerController {
             Complaint.Status status,
             LocalDateTime createdAt,
             String resolutionRemarks,
-            LocalDateTime resolvedAt
+            LocalDateTime resolvedAt,
+            String originalLanguage,
+            String translatedTitle,
+            String translatedDescription,
+            String translationStatus
     ) {}
 }

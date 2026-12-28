@@ -1547,6 +1547,30 @@ function RoleDashboard({
                         {item.description}
                       </p>
 
+                      {item.originalLanguage && item.originalLanguage !== 'en' && (
+                        <div className="evidence-section" style={{ marginTop: 12 }}>
+                          <strong>Original language: {{
+                            mr: 'Marathi',
+                            hi: 'Hindi',
+                            en: 'English'
+                          }[item.originalLanguage] || item.originalLanguage}</strong>
+
+                          {item.translationStatus === 'TRANSLATED' ? (
+                            <div style={{ marginTop: 8 }}>
+                              <strong>English translation</strong>
+                              <h4>{item.translatedTitle}</h4>
+                              <p className="role-description">
+                                {item.translatedDescription}
+                              </p>
+                            </div>
+                          ) : (
+                            <p className="muted">
+                              Translation status: {item.translationStatus || 'PENDING'}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       <div className="complaint-meta">
                         <span>
                           <strong>{t.category}:</strong>{' '}

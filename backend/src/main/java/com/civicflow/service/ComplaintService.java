@@ -25,17 +25,20 @@ public class ComplaintService {
     private final UserRepository userRepository;
     private final ComplaintActivityService activityService;
     private final NotificationService notificationService;
+    private final TranslationService translationService;
 
     public ComplaintService(
             ComplaintRepository complaintRepository,
             UserRepository userRepository,
             ComplaintActivityService activityService,
-            NotificationService notificationService) {
+            NotificationService notificationService,
+            TranslationService translationService) {
 
         this.complaintRepository = complaintRepository;
         this.userRepository = userRepository;
         this.activityService = activityService;
         this.notificationService = notificationService;
+        this.translationService = translationService;
     }
 
     @Transactional
@@ -108,6 +111,26 @@ public class ComplaintService {
                 null,
                 savedComplaint.getStatus().name()
         );
+
+        if (!language.equals("en")) {
+            try {
+                java.util.Map<String, String> translated =
+                        translationService.translate(language, title, description);
+
+                savedComplaint.setTranslatedTitle(
+                        translated.get("translatedTitle"));
+                savedComplaint.setTranslatedDescription(
+                        translated.get("translatedDescription"));
+                savedComplaint.setTranslationStatus("TRANSLATED");
+
+            } catch (Exception exception) {
+                savedComplaint.setTranslationStatus("FAILED");
+                System.err.println("Complaint translation failed: "
+                        + exception.getMessage());
+            }
+
+            savedComplaint = complaintRepository.save(savedComplaint);
+        }
 
         return savedComplaint;
     }
