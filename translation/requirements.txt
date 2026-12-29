@@ -1,0 +1,13 @@
+﻿ctranslate2==4.9.5
+sentencepiece==0.2.3
+indic-nlp-library==0.92
+nltk==3.10.4
+sacremoses==0.2.0
+mosestokenizer==1.2.1
+pandas==3.1.2
+numpy==2.4.6
+regex==2026.12.28
+torch==2.16.0+cpu
+transformers==4.51.3
+huggingface_hub==0.36.2
+tqdm==4.70.2
