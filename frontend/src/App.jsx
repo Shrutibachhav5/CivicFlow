@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import RoleDashboard from './RoleDashboard'
 import LocationPicker from './LocationPicker'
@@ -1066,7 +1066,7 @@ function App() {
                     onClick={toggleNotificationSound}
                   >
                     <span aria-hidden="true">
-                      {notificationSoundEnabled ? 'ðŸ”Š' : 'ðŸ”‡'}
+                      {notificationSoundEnabled ? '\u{1F50A}' : '\u{1F507}'}
                     </span>
                   </button>
 
@@ -1081,7 +1081,7 @@ function App() {
                       if (opening) loadNotifications()
                     }}
                   >
-                    <span aria-hidden="true">ðŸ””</span>
+                    <span aria-hidden="true">{"\u{1F514}"}</span>
 
                     {unreadCount > 0 && (
                       <span className="notification-count">
@@ -1124,7 +1124,7 @@ function App() {
                               }}
                             >
                               <span className="notification-item-icon">
-                                ðŸ“‹
+                                {"\u{1F4CB}"}
                               </span>
 
                               <span className="notification-item-content">
@@ -1388,8 +1388,8 @@ function App() {
                     disabled={busy}
                   >
                     {isListening
-                      ? `â— ${t.stopRecording}`
-                      : `ðŸŽ™ï¸ ${t.voiceInput}`}
+                      ? `\u25CF ${t.stopRecording}`
+                      : `\u{1F3A4} ${t.voiceInput}`}
                   </button>
 
                   {isListening && (
@@ -1573,7 +1573,7 @@ function App() {
                 className="modal-close"
                 onClick={() => setShowDuplicates(false)}
               >
-                Ã—
+                {"\u00D7"}
               </button>
 
               <span className="warning-icon">!</span>
@@ -1669,7 +1669,7 @@ function App() {
                   <small>OVERVIEW</small>
                   <h3>{t.dashboard}</h3>
                 </div>
-                <span className="live-badge">â— Live</span>
+                <span className="live-badge">\u25CF Live</span>
               </div>
 
               <div className="stats">
@@ -1695,7 +1695,7 @@ function App() {
 
                 {dashboard?.recent?.map(item => (
                   <div className="issue" key={item.id}>
-                    <span className="issue-icon">ðŸ“‹</span>
+                    <span className="issue-icon">{"\u{1F4CB}"}</span>
                     <div>
                       <strong>{item.title}</strong>
                       <small>
