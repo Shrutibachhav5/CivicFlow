@@ -1214,8 +1214,8 @@ function RoleDashboard({
             onChange={e => onLanguageChange(e.target.value)}
           >
             <option value="en">English</option>
-            <option value="mr">à¤®à¤°à¤¾à¤ à¥€</option>
-            <option value="hi">à¤¹à¤¿à¤¨à¥à¤¦à¥€</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिन्दी</option>
           </select>
           <span>{user.fullName}</span>
           <button className="login-btn" onClick={onLogout}>
