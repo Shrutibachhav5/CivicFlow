@@ -269,7 +269,7 @@ function createComplaintTitle(transcript) {
   const cleaned = transcript
     .replace(/^[\s.,!?;:]+|[\s.,!?;:]+$/g, '')
     .replace(/^(there is|there are|i want to report|i would like to report|please help with|the problem is)\s+/i, '')
-    .split(/[.!?à¥¤à¥¥\n]/)[0]
+    .split(/[.!?।॥\n]/)[0]
     .trim()
 
   if (!cleaned) return ''
