@@ -27,13 +27,26 @@ public class TranslationService {
 
         Path root = findProjectRoot();
 
-        Path python = root.resolve("translation/venv/Scripts/python.exe");
-        Path script = root.resolve("translation/translate.py");
+       String configuredPython = System.getenv("CIVICFLOW_PYTHON");
+String pythonCommand;
 
-        if (!Files.exists(python) || !Files.exists(script)) {
-            throw new IOException("Translation Python environment or script not found");
-        }
+if (configuredPython != null && !configuredPython.isBlank()) {
+    pythonCommand = configuredPython;
+} else {
+    Path localPython = root.resolve("translation/venv/Scripts/python.exe");
 
+    if (!Files.exists(localPython)) {
+        throw new IOException("Translation Python environment not found");
+    }
+
+    pythonCommand = localPython.toString();
+}
+
+Path script = root.resolve("translation/translate.py");
+
+if (!Files.exists(script)) {
+    throw new IOException("Translation script not found");
+}
         Path input = Files.createTempFile("civicflow-translation-", ".json");
 
         try {
@@ -50,7 +63,7 @@ public class TranslationService {
             );
 
             Process process = new ProcessBuilder(
-                    python.toString(),
+                    pythonCommand,
                     script.toString(),
                     input.toString()
             )
