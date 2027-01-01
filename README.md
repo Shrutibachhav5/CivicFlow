@@ -4,6 +4,12 @@ CivicFlow is a full-stack web application that helps citizens report civic issue
 
 The platform supports English, Marathi, and Hindi. It also integrates offline AI-powered Marathi/Hindi-to-English complaint translation.
 
+## 🌐 Live Demo
+
+**Live Website:** https://civicflow-delta.vercel.app/
+
+**GitHub Repository:** https://github.com/Shrutibachhav5/CivicFlow
+
 ## Features
 
 ### Citizen
@@ -26,6 +32,26 @@ The platform supports English, Marathi, and Hindi. It also integrates offline AI
 - Assign complaints to officers.
 - View complaint statistics and analytics.
 - Filter and monitor complaints.
+
+## Application Screenshots
+
+### Citizen Dashboard
+![Citizen Dashboard](docs/screenshots/citizen-dashboard.png)
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### Officer Dashboard
+![Officer Dashboard](docs/screenshots/officer-dashboard.png)
+
+### Marathi Interface
+![Marathi Interface](docs/screenshots/marathi-interface.png)
+
+### Hindi Interface
+![Hindi Interface](docs/screenshots/hindi-interface.png)
+
+### Location Picker
+![Location Picker](docs/screenshots/location-picker.png)
 
 ## AI Translation
 
