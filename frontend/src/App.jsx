@@ -276,11 +276,11 @@ function createComplaintTitle(transcript) {
 
   const parts = cleaned.split(/\s+/)
   let title = parts.length > 10
-    ? `${parts.slice(0, 10).join(' ')}â€¦`
+    ? `${parts.slice(0, 10).join(" ")}...`
     : cleaned
 
   if (title.length > 75) {
-    title = `${title.slice(0, 72).replace(/\s+\S*$/, '').trim()}â€¦`
+    title = `${title.slice(0, 72).replace(/\s+\S*$/, "").trim()}...`
   }
 
   return title.charAt(0).toLocaleUpperCase() + title.slice(1)
@@ -1177,7 +1177,7 @@ function App() {
   }
 
   if (accountLoading) {
-    return <div className="loading-screen">CivicFlow Â· {t.loading}</div>
+    return <div className="loading-screen">CivicFlow | {t.loading}</div>
   }
 
   if (page === '/login' || page === '/register') {
@@ -1198,15 +1198,15 @@ function App() {
             <p>{t.intro}</p>
 
             <div className="auth-benefits">
-              <span>âœ“ Transparent complaint tracking</span>
-              <span>âœ“ Smart duplicate detection</span>
-              <span>âœ“ Department recommendations</span>
+              <span>- Transparent complaint tracking</span>
+              <span>- Smart duplicate detection</span>
+              <span>- Department recommendations</span>
             </div>
           </div>
 
           <div className="auth-card">
             <button className="back-link" onClick={() => navigate('/')}>
-              â† {t.back}
+              {t.back}
             </button>
 
             <div className="auth-card-heading">
@@ -1256,7 +1256,7 @@ function App() {
                 onChange={e =>
                   setForm({ ...form, password: e.target.value })
                 }
-                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                placeholder="********"
                 required
               />
 
@@ -1269,7 +1269,7 @@ function App() {
                     onChange={e =>
                       setForm({ ...form, confirmPassword: e.target.value })
                     }
-                    placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                    placeholder="********"
                     required
                   />
                 </>
@@ -1528,11 +1528,11 @@ function App() {
               {myComplaints.map(item => (
                 <article className="my-complaint" key={item.id}>
                   <strong>
-                    #{item.id} Â· {item.title}
+                    #{item.id} | {item.title}
                   </strong>
 
                   <span>
-                    {categoryLabel(item.category)} Â· {item.location}
+                    {categoryLabel(item.category)} | {item.location}
                   </span>
 
                   <span className={`status ${statusClass(item.status)}`}>
@@ -1584,7 +1584,7 @@ function App() {
                 <article className="duplicate-item" key={item.id}>
                   <strong>{item.title}</strong>
                   <span>
-                    {categoryLabel(item.category)} Â· {item.location}
+                    {categoryLabel(item.category)} | {item.location}
                   </span>
                   <span>
                     {t.status}: {statusLabel(item.status)}
@@ -1648,7 +1648,7 @@ function App() {
                   navigate(user ? '/dashboard' : '/register')
                 }
               >
-                {t.report} â†’
+                {t.report} {"->"}
               </button>
 
               <a className="secondary-btn" href="#features">
@@ -1657,8 +1657,8 @@ function App() {
             </div>
 
             <div className="trust-info">
-              <span>âœ“ Transparent tracking</span>
-              <span>âœ“ Accountable resolution</span>
+              <span>- Transparent tracking</span>
+              <span>- Accountable resolution</span>
             </div>
           </div>
 
@@ -1669,7 +1669,7 @@ function App() {
                   <small>OVERVIEW</small>
                   <h3>{t.dashboard}</h3>
                 </div>
-                <span className="live-badge">\u25CF Live</span>
+                <span className="live-badge">Live</span>
               </div>
 
               <div className="stats">
@@ -1699,7 +1699,7 @@ function App() {
                     <div>
                       <strong>{item.title}</strong>
                       <small>
-                        {categoryLabel(item.category)} Â· {item.location}
+                        {categoryLabel(item.category)} | {item.location}
                       </small>
                     </div>
                     <span className={`status ${statusClass(item.status)}`}>
